@@ -25,20 +25,27 @@ Aim for 30–45 days total. Each milestone ends with the checks below, a changel
 - [x] Exercise the bedroom to kitchen return route, item handling, sleep bluff, debug toggle and pause through the Input System.
 - [x] Owner approved progression to the playable mission. Keep difficulty, warning clarity, spatial audio and comfort on the manual checklist.
 
-## 4. First Complete Playable Mission — implemented, awaiting owner review
+## 4. First Complete Playable Mission — stabilization approved
 
 - [x] Play Night 1 with virtual input from menu and briefing through cookie retrieval, pouring, cleanup, transport and return to bed. Verify premature sleep and the quiet S result.
 - [x] Retry and win after an alarm and an unseen escape under the dining table. Check score, time, noise, evidence, grade boundaries, saved best and pause.
 - [x] Get caught, verify the Grounded result and start a fresh attempt from the main menu.
 - [x] Stabilize editor startup. Validate the actual open scene, cycle Play Mode three times, rerun movement, stealth and mission regressions, and verify the rebuilt Windows player.
-- [ ] Owner confirmation of manual Play Mode startup and repeat play after the stabilization pass.
+- [x] Owner approved M4 stabilization after testing in Unity.
 - [ ] Have a new player finish a Windows build without developer coaching. Record confusing moments and demo blockers.
 
-## 5. Production Environment and Visuals
+## 5A. Production Environment, Materials and Lighting — owner review pending
+
+- [x] Archive M4, inventory references and validate the saved scene after dressing.
+- [x] Review child bedroom and kitchen in Play Mode before expanding the art pass.
+- [x] Dress the house, retain the existing character, controls and mission, and capture matched comparisons.
+- [ ] Owner review of [room views](Review5A.html), stealth readability, motion and performance. Stop here until approved.
+
+### Production visuals checklist
 
 - [ ] Replace visible blockout art across the shared house. Check consistent scale, period details, material response and asset licenses.
 - [ ] Walk every route at child height. Confirm warm and cool lighting, readable hazards, interaction feedback and audible cues.
-- [ ] Replay Night 1 after art changes. Profile the busiest rooms and document any performance gaps.
+- [x] Replay Night 1 after art changes. Record [active room timings and performance gaps](HOUSE_5A.md).
 
 ## 6. Additional Missions and Gameplay Content
 

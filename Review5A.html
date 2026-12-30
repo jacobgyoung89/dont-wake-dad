@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Don't Wake Dad · House review</title>
+<style>
+*{box-sizing:border-box}body{background:#101827;color:#f4ede2;font:16px/1.4 system-ui;margin:0}main{width:min(94%,1250px);margin:auto;padding:3vh 0}h1{font:normal clamp(26px,4vw,50px) Georgia;margin:.21em 0}header,footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap;justify-content:space-between}small{font-size:12px;text-transform:uppercase;color:#ffbf79;letter-spacing:2px}figure{position:relative;aspect-ratio:16/9;margin:16px 0;background:#203046;overflow:hidden}img{position:absolute;inset:0;width:100%;height:100%}#original{clip-path:inset(0 50% 0 0)}#line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#ffe7b6}input{width:100%;accent-color:#ffc274;cursor:ew-resize}a{color:#f5cc97}button,select{border:1px solid #486077;color:#fdf5ec;background:#1c293d;padding:10px;border-radius:7px;font:inherit}button{cursor:pointer}p{color:#a5b7cf;font-size:14px}
+</style>
+<main><small>Don't Wake Dad &nbsp; / &nbsp; 5A &nbsp; / &nbsp; Unity Play Mode</small>
+<header><h1 id="title"></h1><div><button id="prev" aria-label="Previous room">←</button> <select id="rooms" aria-label="Camera"></select> <button id="next" aria-label="Next room">→</button></div></header>
+<figure><img id="current" alt="5A"><img id="original" alt="Before"><div id="line"></div></figure>
+<input type="range" id="wipe" min="0" max="100" value="33" aria-label="Share of original image">
+<footer><a id="before">Open original PNG</a><span id="info"></span><a id="after">Open 5A PNG</a></footer>
+<p>Move the slider left to reveal the new room. The first 21 views use matched camera poses. The last three are additional 5A details. The player camera rendered at 1440 × 810 with the HUD hidden and simulation paused after starting Night 1.</p></main>
+<script>
+const entries=[["ChildBed","Child’s bedroom"],["ChildChest","Toy chest"],["ChildDoor","Bedroom door"],["Kitchen","Kitchen"],["KitchenRange","Range and cabinets"],["KitchenIsland","Island"],["Dad","Dad’s bedroom"],["Hall","Upstairs hallway"],["Stairs","Staircase"],["Landing","Landing"],["Living","Living room"],["Sofa","Sofa"],["Dining","Dining room"],["Window","Window"],["Bath","Family bathroom"],["Powder","Powder room"],["Spare","Spare bedroom"],["Laundry","Laundry"],["Garage","Garage"],["Entry","Entryway"],["Linen","Linen door"],["Shelves","Inside linen closet"],["Workbench","Workbench"],["Flight","Mid-stair"]];
+const el=id=>document.getElementById(id), rooms=el("rooms"),wipe=el("wipe");
+entries.forEach(([key,name],i)=>rooms.add(new Option((i+1)+" / "+name,key)));
+function move(){el("line").style.left=wipe.value+"%";el("original").style.clipPath="inset(0 "+(100-wipe.value)+"% 0 0)"}
+function show(i){
+ i=(i+entries.length)%entries.length;rooms.selectedIndex=i;
+ const [key,name]=entries[i],extra=i>=21;
+ el("title").textContent=name;
+ el("current").src=el("after").href="Review/5A/After/"+key+".png";
+ for(const elem of [wipe,el("line"),el("before"),el("original")])elem.hidden=extra;
+ if(!extra)el("original").src=el("before").href="Review/5A/Before/"+key+".png";
+ el("info").textContent=extra?"Additional view":"M4 on left   ·   5A on right";move();
+}
+wipe.oninput=move;rooms.onchange=()=>show(rooms.selectedIndex);
+el("prev").onclick=()=>show(rooms.selectedIndex-1);el("next").onclick=()=>show(rooms.selectedIndex+1);show(0)
+</script></html>

@@ -1,5 +1,11 @@
 # Don't Wake Dad
 
+## Suburban Midnight Nostalgia · 5A
+
+It is October 2003. The bedroom clock reads 2:37 AM. Cool blue windows, warm pools around lamps, turned wood, patterned textiles and family snapshots establish a familiar home at child height. The imaginary Lunar Patrol print links the bedroom rocket and the magazine by the CRT. The console is scenery only.
+
+The red Midnight Chips package and the blue and cream Clover carton should read against oak and enamel. Solar Loops is a decoy. Keep decorative props off the work area and preserve the darker worn patches on noisy steps and floorboards. The glass has a pale rim, fluting and a transparent wall. The same milk level and stream transforms still animate during preparation. Exterior views are illustrations. No outside route is playable.
+
 ## Confirmed direction
 
 A child is awake after bedtime. Somewhere in a quiet house, Dad is asleep. A trip to the cookie jar gets the solemn treatment of a high-stakes infiltration. The player should understand why a small sound matters, have a moment to regret it and still have a chance to recover.

@@ -2,11 +2,17 @@
 
 First-person stealth comedy set in a suburban home around 2003. Windows PC via Steam is the target, with a free first-night demo. Milestone 4 includes one playable mission, Operation Midnight Snack.
 
+## Milestone 5A review
+
+Open [the comparison viewer](Review5A.html) locally with Review/5A/Before and Review/5A/After alongside it. Use the arrows to change rooms and the slider to compare. See [house notes and test evidence](HOUSE_5A.md). The serialized scene already contains the art. No bake, generator run, package installation or pipeline changes are needed.
+
 ## Play the Windows build
 
-Launch [Don't Wake Dad.exe](Builds/M4-Stable/Don't%20Wake%20Dad.exe) locally. Keep the entire M4-Stable build folder together. Choose Play, then Begin Mission. No test flags are needed. The older Builds/Milestone4 folder contains the pre-stabilization player.
+Launch [Don't Wake Dad.exe](Builds/Milestone5A/Don't%20Wake%20Dad.exe) locally. Keep the entire Milestone5A build folder together. Choose Play, then Begin Mission. No test flags are needed. The older Builds/Milestone4 folder contains the pre-stabilization player.
 
-Development builds support two optional checks. Use `-dwdSmoke` for the stationary bedroom measurement. Use `-verifyMission` for a virtual-input run from the main menu through a quiet win and retry. The latter uses test preferences, writes captures to the player data directory and exits. Check Player.log for M4 DONE True and reject any run with unexpected errors, assertions or exceptions. Hidden windows may not render captures.
+Run the Windows development player with `-nightBenchmark -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile timing.log` for six active samples. Search the log for NIGHT and verify the final result, movement distances, peak stair elevation and alert frames. The test exits automatically. Keep the machine idle during timing.
+
+Development builds also support two earlier checks. Use `-dwdSmoke` for the stationary bedroom measurement. Use `-verifyMission` for a virtual-input run from the main menu through a quiet win and retry. The latter uses test preferences, writes captures to the player data directory and exits. Check Player.log for M4 DONE True and reject any run with unexpected errors, assertions or exceptions. Hidden windows may not render captures.
 
 ## Open the project
 

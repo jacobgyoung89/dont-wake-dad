@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 · Milestone 5A · House art review
+
+- Preserved the approved M4 project in Pre-5A.zip and inventoried gameplay objects before authoring. Reopened and validated the saved production scene.
+- Added original procedural surface art, household graphics, custom mesh batches, an amber outlet prefab, a glass shader and a creamier milk finish. Added static contact shading and localized warm and cool vertex lighting.
+- Added the opt-in HouseBenchmark development diagnostic, a local comparison viewer and [review notes](HOUSE_5A.md). No changes to Dad, mission rules or runtime validation. Awaiting owner review.
+
 ## 2026-12-29 · Milestone 4 stabilization · Editor startup
 
 The original 111 checks covered an isolated copy. NightChecks.Run could also set up and save a scene if the glass was absent. The copy already contained the links on the final run. Its virtual input test checked its own assertions, did not reject every Unity exception and exited the editor without exercising repeated shutdown. That result did not verify the previously open house.

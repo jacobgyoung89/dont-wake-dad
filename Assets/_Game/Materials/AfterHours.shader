@@ -1,0 +1,44 @@
+Shader "House/After Hours"
+{
+ Properties { _MainTex ("Surface atlas", 2D) = "white" {} }
+ SubShader {
+ Tags {"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque"}
+ Pass {
+ Cull Back
+ HLSLPROGRAM
+ #pragma vertex vert
+ #pragma fragment frag
+ #pragma target 3.5
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+ struct V {float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0;float2 id:TEXCOORD1;half4 c:COLOR;};
+ struct F {float4 p:SV_POSITION;float3 n:TEXCOORD2;float2 uv:TEXCOORD0;float2 id:TEXCOORD1;half4 c:COLOR;float3 view:TEXCOORD3;};
+ F vert(V v){
+    F o;
+    o.p=TransformObjectToHClip(v.p.xyz);
+    o.view=GetCameraPositionWS()-TransformObjectToWorld(v.p.xyz);
+    o.n=TransformObjectToWorldNormal(v.n);
+    o.c=v.c; o.id=v.id;o.uv=v.uv;
+    return o;
+ }
+ half4 frag(F i):SV_Target{
+    float t=round(i.id.x);
+    float2 uv=(float2(t-4*floor(t/4),3-floor(t/4))+.012+.976*frac(i.uv))*.25;
+    float2 dx=ddx(i.uv)*.244,dy=ddy(i.uv)*.244;
+    float scale=min(1,.007/max(.0001,max(length(dx),length(dy))));
+    half3 tex=SAMPLE_TEXTURE2D_GRAD(_MainTex,sampler_MainTex,uv,dx*scale,dy*scale).rgb;
+    half3 n=normalize(i.n);
+    half3 v=normalize(i.view);
+    half grain=tex.g;
+    half3 variation=half3(ddx(grain),0,ddy(grain));
+    n=normalize(n+variation*(t<8?.19:0));
+    half edge=1-saturate(abs(dot(n,v)));
+    half3 r=reflect(-v,n);
+    half3 shine=half3(.28,.42,.68)*(edge*edge+.25*saturate(r.y));
+    shine+=half3(1,.78,.5)*pow(saturate(dot(r,half3(-.48,.75,.45))),24);
+    return half4(tex*i.c.rgb*i.c.rgb+i.id.y*shine,1);
+ }
+ ENDHLSL
+ }
+ }
+}

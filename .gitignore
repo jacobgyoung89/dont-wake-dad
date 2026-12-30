@@ -39,3 +39,6 @@ Desktop.ini
 
 # Assets, their metadata, Packages and ProjectSettings belong in Git.
 
+
+# Local Unity recovery checkpoint
+/Pre-5A.zip

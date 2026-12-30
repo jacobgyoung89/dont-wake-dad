@@ -34,12 +34,20 @@ Aim for 30–45 days total. Each milestone ends with the checks below, a changel
 - [x] Owner approved M4 stabilization after testing in Unity.
 - [ ] Have a new player finish a Windows build without developer coaching. Record confusing moments and demo blockers.
 
-## 5A. Production Environment, Materials and Lighting — owner review pending
+## 5A. Production Environment, Materials and Lighting — approved
 
 - [x] Archive M4, inventory references and validate the saved scene after dressing.
 - [x] Review child bedroom and kitchen in Play Mode before expanding the art pass.
 - [x] Dress the house, retain the existing character, controls and mission, and capture matched comparisons.
-- [ ] Owner review of [room views](Review5A.html), stealth readability, motion and performance. Stop here until approved.
+- [x] Owner approved the 5A environment and requested the character pass.
+
+## 5B. Dad character and animation — manual review pending
+
+- [x] Retain gameplay roots, navigation, collision, validation and mission links. Add an original rig and skinned character.
+- [x] Exercise the original nine AI states, a full return and a repeat alarm. Capture [character views](Review5B.html).
+- [ ] Owner approval of movement, facial acting, staircase contact, bed transitions and the short failure reaction. See [5B evidence](CHARACTER_5B.md).
+
+**Stop after 5B.** Audio and interaction polish in 5C requires approval.
 
 ### Production visuals checklist
 

@@ -1,5 +1,13 @@
 # Don't Wake Dad
 
+## Dad · Second Shift · 5B
+
+Dad is a tired, middle-aged suburban parent. A receding brown forelock, heavy eyebrows, moustache, round middle, pocket tee, teal plaid trousers and rust slippers give him a recognizable silhouette in the blue and amber house. The intended expression at capture is disappointment.
+
+The first warning shifts his body. The second opens his eyes and raises his shoulders toward the bedroom door. He swings to the edge of the bed before he stands. Investigation is slower and hunched, with a glance on a turn and a short hand gesture when the search starts. A chase increases the stride and arm drive. Should the search fail, Dad walks home and eases back onto the pillow.
+
+The AI controls reaction time, visibility, route movement, capture and statistics. Pose changes do not emit noise or move the gameplay capsule. Capture records failure immediately. The hands-on-hips reprimand lasts up to 1.72 seconds of unscaled presentation time before the Grounded screen. R and M remain available. The score and simulation are frozen during this beat.
+
 ## Suburban Midnight Nostalgia · 5A
 
 It is October 2003. The bedroom clock reads 2:37 AM. Cool blue windows, warm pools around lamps, turned wood, patterned textiles and family snapshots establish a familiar home at child height. The imaginary Lunar Patrol print links the bedroom rocket and the magazine by the CRT. The console is scenery only.

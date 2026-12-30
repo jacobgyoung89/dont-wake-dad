@@ -226,7 +226,7 @@ public sealed class MissionView : MonoBehaviour
         Label(run.Grade, 79, 165, 114, accent, bold: true);
         Label(definition.Title(run.Grade), 198, 212, 28, gold, bold: true);
         Label(run.Success ? $"{run.Score} / 100" + (run.PersonalBest ? "     /     PERSONAL BEST" : "") :
-            "Tomorrow, you're mowing the lawn.", 200, 260, 18, accent, bold: true);
+            Lawn, 200, 260, 18, accent, bold: true);
         Bar(85, 333, 510, 2, new Color32(67, 99, 115, 255));
         int seconds = Mathf.FloorToInt(run.Seconds);
         Stat(85, 355, "TIME", $"{seconds / 60:00}:{seconds % 60:00}");
@@ -281,6 +281,16 @@ public sealed class MissionView : MonoBehaviour
             objectives[i].text = (done ? "OK    " : " -      ") + definition.objectives[i];
             objectives[i].color = done ? mint : paper;
         }
+    }
+
+    const string Lawn = "Tomorrow, you're mowing the lawn.";
+
+    public void Reprimand()
+    {
+        tracker.gameObject.SetActive(false);
+        prompt.gameObject.SetActive(false);
+        hint.text = "";
+        caption.text = Lawn;
     }
 
     public void GameplayText(string context, string line)

@@ -43,6 +43,12 @@ public sealed class HouseValidation : IProcessSceneWithReport
         var player = roots.FirstOrDefault(go => go.name == "Player");
         var dad = roots.SelectMany(go => go.GetComponentsInChildren<DadBrain>(true)).ToArray();
         if (dad.Length != 1) errors.Add("Expected one DadBrain");
+        else
+        {
+            var rigs = dad[0].GetComponentsInChildren<DadRig>(true);
+            if (rigs.Length != 1 || !rigs[0].isActiveAndEnabled || !rigs[0].Complete)
+                errors.Add("Dad needs the saved Second Shift skin, material and complete joint bindings");
+        }
         if (!player) errors.Add("Missing Player");
         else
         {

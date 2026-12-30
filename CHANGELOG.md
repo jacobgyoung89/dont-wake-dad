@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 · Milestone 5B · Second Shift
+
+- Checkpointed approved 5A. Added a reusable 24-joint skin, editor mesh authoring source and one URP character material with original procedural plaid. Disabled 33 prototype renderers. Preserved their transforms and DadPose links.
+- Added a procedural pose solver, distance-driven gait, arm and leg IK, eyes, brows, mouth controls and a timed hands-on-hips reprimand. DadBrain exposes read-only timing and eye references. HouseRoute exposes the moving panel being operated. The mission still records the loss on the original frame.
+- Added local contact shading and a small adjustment to Dad’s quilt. Extended house preflight to validate the skin. Added [Play Mode evidence](Review5B.html) and [review and test notes](CHARACTER_5B.md). No paid content or voice changes.
+
 ## 2026-12-29 · Milestone 5A · House art review
 
 - Preserved the approved M4 project in Pre-5A.zip and inventoried gameplay objects before authoring. Reopened and validated the saved production scene.

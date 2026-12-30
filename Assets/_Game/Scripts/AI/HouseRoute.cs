@@ -21,6 +21,7 @@ public sealed class HouseRoute : MonoBehaviour
     public string Status { get; private set; } = "Resting";
     public bool Arrived => index >= count;
     public bool Blocked { get; private set; }
+    public MovingPanel Door { get; private set; }
 
     void Awake()
     {
@@ -116,6 +117,7 @@ public sealed class HouseRoute : MonoBehaviour
 
     bool WaitForPanel(Vector3 position, Vector3 direction, float stride)
     {
+        Door = null;
         foreach (var p in panels)
         {
             var offset = p.Threshold - position;
@@ -131,6 +133,7 @@ public sealed class HouseRoute : MonoBehaviour
                     if (Mathf.Abs(across) > .001f && side / across is >= 0 and <= 1 &&
                         (a + (b - a) * (side / across) - p.Threshold).sqrMagnitude < .36f)
                     {
+                        Door = p;
                         p.AdmitDad(sounds);
                         return true;
                     }
@@ -142,7 +145,7 @@ public sealed class HouseRoute : MonoBehaviour
             var middle = position + Vector3.up * (p.IsPassage ? .9f : .72f);
             var toward = p.Leaf.ClosestPoint(middle + direction * stride) - middle;
             if (toward.sqrMagnitude > Mathf.Pow(radius + stride, 2) || Vector3.Dot(toward, direction) <= 0) continue;
-            if (p.IsPassage) p.AdmitDad(sounds);
+            if (p.IsPassage) { Door = p; p.AdmitDad(sounds); }
             else p.CloseForDad();
             return true;
         }

@@ -27,6 +27,8 @@ public sealed class DadBrain : MonoBehaviour
     public bool SeesPlayer { get; private set; }
     public string Subtitle => Time.time < subtitleUntil ? line : null;
     public float StateTime => Time.time - changed;
+    public float RiseDuration => getUpTime;
+    public Transform ChildEyes => child.Eyes;
     public Vector3 Target { get; private set; }
     public HouseRoute Route { get; private set; }
     public bool OnFoot => State is DadState.Investigating or DadState.Searching or DadState.Pursuing or DadState.ReturningToBed;

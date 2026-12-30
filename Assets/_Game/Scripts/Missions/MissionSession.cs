@@ -20,6 +20,7 @@ public sealed class MissionSession : MonoBehaviour
     HouseNoise bus;
     NightSettings settings;
     bool fromPause, loading, subscribed;
+    float reprimand;
 
     void Awake()
     {
@@ -120,6 +121,12 @@ public sealed class MissionSession : MonoBehaviour
 
     void Update()
     {
+        if (reprimand > 0)
+        {
+            reprimand -= Time.unscaledDeltaTime;
+            if (reprimand <= 0) view.DrawPage();
+            return;
+        }
         if (!Active) return;
         Run.Seconds += Time.deltaTime;
         // Concealment is already resolved by Hand. A witnessed bedtime entry
@@ -136,6 +143,15 @@ public sealed class MissionSession : MonoBehaviour
     {
         if (!Active || Run.Ended) return;
         Run.Finish(mission, success, Snacks.Evidence(), BestKey);
+        if (!success && dad.State == DadState.Caught)
+        {
+            // End the run and lock input immediately. Only the presentation uses unscaled time.
+            Page = MissionPage.Results;
+            Freeze(true);
+            reprimand = DadPose.Reprimand;
+            view.Reprimand();
+            return;
+        }
         Show(MissionPage.Results);
     }
 

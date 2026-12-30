@@ -13,12 +13,24 @@ Shader "House/After Hours"
  TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
  struct V {float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0;float2 id:TEXCOORD1;half4 c:COLOR;};
  struct F {float4 p:SV_POSITION;float3 n:TEXCOORD2;float2 uv:TEXCOORD0;float2 id:TEXCOORD1;half4 c:COLOR;float3 view:TEXCOORD3;};
+ // A small contact shadow follows the visual pelvis on horizontal surfaces.
+ float4 _DadContact;
  F vert(V v){
     F o;
-    o.p=TransformObjectToHClip(v.p.xyz);
-    o.view=GetCameraPositionWS()-TransformObjectToWorld(v.p.xyz);
+    float3 world=TransformObjectToWorld(v.p.xyz);
+    o.view=GetCameraPositionWS()-world;
     o.n=TransformObjectToWorldNormal(v.n);
     o.c=v.c; o.id=v.id;o.uv=v.uv;
+    float3 delta=world-_DadContact.xyz;
+    float bed=1-smoothstep(.24,.71,-delta.y);
+    float2 spread=lerp(float2(.57,.57),float2(.48,1.13),bed);
+    float2 local=delta.xz/spread;
+    float contact=saturate(1-dot(local,local))*saturate(o.n.y)*_DadContact.w;
+    o.c.rgb*=1-.49*contact*saturate(1.25-abs(delta.y+.48));
+    // Restrict the quilt correction to the parents' plaid bedspread.
+    if (v.id.x==5 && world.y>3.25 && world.y<3.57 && world.x>.4 && world.x<2.14 && world.z>7.26 && world.z<8.79)
+        world.y+=.035*saturate(o.n.y)-.017*contact;
+    o.p=TransformWorldToHClip(world);
     return o;
  }
  half4 frag(F i):SV_Target{

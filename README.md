@@ -2,13 +2,19 @@
 
 First-person stealth comedy set in a suburban home around 2003. Windows PC via Steam is the target, with a free first-night demo. Milestone 4 includes one playable mission, Operation Midnight Snack.
 
+## Milestone 5B character review
+
+Open [the character gallery](Review5B.html) and [read the validation record](CHARACTER_5B.md). The saved house contains Future AI > Dad > Second Shift. The rig and all 24 skin bindings must be present. No scene rebuild, Animator setup or import from an external package is required.
+
+For fresh captures, enter normal Play Mode, stay at the main menu and choose Tools > Don't Wake Dad > Character review. The two capture commands end Play Mode on completion and write to Logs/5B. The development player accepts `-dadReview -screen-width 1280 -screen-height 720 -screen-fullscreen 0 -logFile DadReview.log`. Check DAD DONE True, exit status, state coverage, actual captures and the log for exceptions. This trial uses staged observation angles and player placement. Use the Checks menu for the independent input-driven regressions.
+
 ## Milestone 5A review
 
 Open [the comparison viewer](Review5A.html) locally with Review/5A/Before and Review/5A/After alongside it. Use the arrows to change rooms and the slider to compare. See [house notes and test evidence](HOUSE_5A.md). The serialized scene already contains the art. No bake, generator run, package installation or pipeline changes are needed.
 
 ## Play the Windows build
 
-Launch [Don't Wake Dad.exe](Builds/Milestone5A/Don't%20Wake%20Dad.exe) locally. Keep the entire Milestone5A build folder together. Choose Play, then Begin Mission. No test flags are needed. The older Builds/Milestone4 folder contains the pre-stabilization player.
+Launch [Don't Wake Dad.exe](Builds/Milestone5B/Don't%20Wake%20Dad.exe) locally. Keep the entire Milestone5B build folder together. Choose Play, then Begin Mission. No test flags are needed. The older Builds/Milestone4 folder contains the pre-stabilization player.
 
 Run the Windows development player with `-nightBenchmark -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile timing.log` for six active samples. Search the log for NIGHT and verify the final result, movement distances, peak stair elevation and alert frames. The test exits automatically. Keep the machine idle during timing.
 

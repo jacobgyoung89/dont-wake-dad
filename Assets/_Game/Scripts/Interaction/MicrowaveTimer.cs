@@ -7,10 +7,12 @@ public sealed class MicrowaveTimer : HouseAction
     float remaining;
     string prompt = "Start microwave";
     int displayed;
+    public int Seconds => Mathf.Max(0, Mathf.CeilToInt(remaining));
     public override string Prompt => prompt;
 
     public override void Use(Hand hand, bool careful)
     {
+        hand.GetComponent<HouseCues>().Play(remaining > 0 ? Cue.Cancel : Cue.Button, transform.position, .27f);
         if (remaining > 0)
         {
             remaining = 0;

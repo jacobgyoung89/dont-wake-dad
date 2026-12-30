@@ -168,3 +168,10 @@ Both project assemblies compiled with Unity's bundled compiler. An isolated copy
 Unity logged an unavailable licensing token during startup and subsequently resolved entitlements. Package Manager reported missing built-in package fingerprint files, disabling change detection for those modules. Package resolution succeeded. If import problems recur, check the installation of the same editor version in Hub. No Windows executable or performance test was required for this milestone.
 
 Milestone 1 complete. Awaiting approval for Milestone 2.
+
+## Milestone 5C · audio and interactions
+
+- Routed the house through a scene-local pool with surface variants, attenuated slippers, bed reactions, household contacts, appliance ambience and independent settings.
+- Added 23 contextual subtitle takes, voice slots, state-driven temporary cues and result accents.
+- Eased panel movement, pickups and carton tilt. Animated the packet seam and added timer, bulb, bedding and careful-action feedback.
+- Extended the saved-scene checks, settings regression and Dad timing probe. See [review notes](AUDIO_5C.md) for test coverage and provisional audio.

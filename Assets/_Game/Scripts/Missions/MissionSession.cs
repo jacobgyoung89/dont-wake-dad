@@ -8,6 +8,7 @@ public sealed class MissionSession : MonoBehaviour
 {
     [SerializeField] MissionDefinition mission;
     [SerializeField] DadBrain dad;
+    public string Reaction => dad.Subtitle;
     public MissionDefinition Definition => mission;
     public MissionPage Page { get; private set; }
     public MissionRun Run { get; private set; }
@@ -79,6 +80,7 @@ public sealed class MissionSession : MonoBehaviour
 
     void Show(MissionPage page)
     {
+        if (page != MissionPage.Results) GetComponent<HouseCues>().Click();
         Page = page;
         Freeze(!Active);
         view.DrawPage();
@@ -142,6 +144,7 @@ public sealed class MissionSession : MonoBehaviour
     public void Finish(bool success)
     {
         if (!Active || Run.Ended) return;
+        GetComponent<HouseCues>().Result(success);
         Run.Finish(mission, success, Snacks.Evidence(), BestKey);
         if (!success && dad.State == DadState.Caught)
         {

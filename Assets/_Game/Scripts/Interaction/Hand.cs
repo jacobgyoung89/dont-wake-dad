@@ -15,7 +15,8 @@ public sealed class Hand : MonoBehaviour
     public CarryItem Held => held;
     Vector3 dropPoint, placePoint;
     bool canDrop, canPlace;
-    float blockedUntil;
+    float blockedUntil, taken;
+    Vector3 pickup, previous;
 
     void Awake()
     {
@@ -32,7 +33,9 @@ public sealed class Hand : MonoBehaviour
         held = item;
         item.Hold(true);
         item.Rustle(Noise);
-        Sounds.Handle(true);
+        Sounds.Handle(item, true);
+        taken = Time.time;
+        pickup = item.transform.position;
     }
 
     void LateUpdate()
@@ -63,10 +66,17 @@ public sealed class Hand : MonoBehaviour
             !(hide.Sleeping && snacks.HasGlass))) action = null;
         if (held)
         {
-            Vector3 aim = start + eyes.forward * 0.56f + eyes.right * 0.21f - eyes.up * 0.21f;
-            canDrop = Clear(start, aim, out dropPoint);
-            held.Show(canDrop);
-            held.MoveTo(canDrop ? dropPoint : start);
+            float motion = Mathf.Clamp01(Vector3.Distance(previous, start) / Mathf.Max(.001f, Time.deltaTime * 2));
+            previous = start;
+            Vector3 aim = start + eyes.forward * .54f + eyes.right * .225f
+                - eyes.up * (.192f + motion * .009f * Mathf.Sin(Time.time * 11));
+            // Input always uses the original safe release pose, even on the pickup frame.
+            Vector3 release = start + eyes.forward * .56f + eyes.right * .21f - eyes.up * .21f;
+            canDrop = Clear(start, release, out dropPoint);
+            aim = Vector3.Lerp(pickup, aim, Mathf.SmoothStep(0, 1, (Time.time - taken) * 6));
+            bool visible = Clear(start, aim, out var grip);
+            held.Show(visible);
+            held.MoveTo(visible ? grip : start);
         }
         Prompt = snacks.Context(action, info, use, careful, drop);
         if (Prompt != null) return;
@@ -99,8 +109,8 @@ public sealed class Hand : MonoBehaviour
         held.MoveTo(point);
         held.Show(true);
         held.Release(dropped, Noise);
+        if (!dropped) Sounds.Handle(held, false);
         held = null;
-        Sounds.Handle(false);
     }
 
     bool Clear(Vector3 start, Vector3 aim, out Vector3 point)

@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class CarryItem : HouseAction
 {
     public override string Prompt => "Pick up " + gameObject.name;
+    public Cue Contact => glass ? Cue.Glass : name == "milk carton" ? Cue.Carton : Cue.Grip;
     public Vector3 Half => box.size * 0.5f;
     BoxCollider box;
     Rigidbody body;
@@ -57,7 +58,7 @@ public sealed class CarryItem : HouseAction
     {
         box = GetComponent<BoxCollider>();
         body = GetComponent<Rigidbody>();
-        parts = GetComponentsInChildren<Renderer>();
+        parts = GetComponentsInChildren<Renderer>(true);
     }
 
     public override void Use(Hand hand, bool careful) => hand.Take(this);
@@ -66,6 +67,7 @@ public sealed class CarryItem : HouseAction
     {
         if (value) LeftDropped = false;
         body.isKinematic = value;
+        if (value) body.rotation = Quaternion.identity;
         box.enabled = !value;
     }
 

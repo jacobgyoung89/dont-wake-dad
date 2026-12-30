@@ -73,3 +73,7 @@ Aim for 30–45 days total. Each milestone ends with the checks below, a changel
 - [ ] Confirm store copy, screenshots, pricing, credits, licenses, depot contents and build versions with the owner.
 - [ ] Test the release candidates and rollback procedure. Obtain explicit release approval before publishing. Verify live downloads and record release notes.
 
+
+## Milestone 5C review gate
+
+Audio and interaction pass on Night 01. Review the mix, navigation with eased doors, appliance legibility, carry and pour alignment, and Dad's timing in the Windows development build. Voice recording, natural sleep Foley and the original score remain open production items. See [5C verification](AUDIO_5C.md). Keep 5D on hold for explicit approval.

@@ -39,9 +39,11 @@ public sealed class DadBrain : MonoBehaviour
     Vector3 bedside, lastSeen;
     Quaternion resting;
     float changed, lastNoise, lastStrength, nextCheck, nextRoute, nextSearch, nextSnore, lastSight;
-    float exposure, nextLine, subtitleUntil, stepDistance, lastRedirect;
+    float exposure, nextLine, subtitleUntil, lastRedirect;
     bool committed;
-    int searchIndex, remarks;
+    int searchIndex, breaths;
+    int[] takes = new int[11];
+    bool homeLine;
     string line;
     HidingSpot witnessed;
     AudioSource snore;
@@ -76,6 +78,7 @@ public sealed class DadBrain : MonoBehaviour
         if (State == DadState.Caught) return;
         Heard = noise.Received(e, Ear);
         if (Heard <= hearingFloor) return;
+        if (e.Kind == NoiseKind.Alarm) Say(Remark.Alarm);
         if (!OnFoot)
         {
             float increment = (Heard - hearingFloor) * hearingGain;
@@ -103,23 +106,36 @@ public sealed class DadBrain : MonoBehaviour
         Target = point + locationError * new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
     }
 
-    void Say(string text)
+    void Say(Remark context)
     {
-        if (Time.time < nextLine || text == line && Time.time < subtitleUntil + 8) return;
-        line = text;
-        subtitleUntil = Time.time + 2.5f;
-        nextLine = Time.time + 3.1f;
+        bool caught = context == Remark.Caught;
+        if (!caught && Time.time < nextLine) return;
+        int key = (int)context;
+        if (caught) takes[key] = Time.frameCount % 3;
+        int index = key * 2 + takes[key]++ % (caught ? 3 : 2);
+        line = DadLines.Text[index];
+        subtitleUntil = Time.time + audioCues.Speak(index, caught);
+        nextLine = subtitleUntil + .82f;
+    }
+
+    public void Contact(bool stair)
+    {
+        Vector3 point = transform.position + Vector3.up * .13f;
+        bool fast = State == DadState.Pursuing;
+        audioCues.Play(Cue.Shoe, point, fast ? .82f : .62f, stair ? .92f : point.y > 2.8f ? .84f : 1.04f);
+        if (stair) audioCues.Play(Cue.Stair, point, .25f, .76f);
     }
 
     void Change(DadState next)
     {
+        var old = State;
         Transition?.Invoke(State, next);
         State = next;
         changed = Time.time;
         body.enabled = OnFoot;
         Route.Stop();
         if (!OnFoot) { exposure = 0; SeesPlayer = false; }
-        if (snore && snore.clip == snoreClip) snore.Stop();
+        if (snore && snore.clip == snoreClip) audioCues.Fade(snore);
         snore = null;
         switch (next)
         {
@@ -132,38 +148,40 @@ public sealed class DadBrain : MonoBehaviour
                 break;
             case DadState.Stirring:
                 audioCues.Play(Cue.Stir, Ear);
-                Say(remarks++ % 2 == 0 ? "Hmm?" : "Was that the cat?");
+                Say(Remark.Stir);
                 break;
             case DadState.Suspicious:
                 audioCues.Play(Cue.Question, Ear);
-                Say("What was that?");
+                Say(Remark.Suspect);
                 break;
             case DadState.GettingUp:
                 audioCues.Play(Cue.Rise, Ear, .81f);
-                Say("Somebody better not be downstairs.");
+                Say(Remark.Rise);
                 break;
             case DadState.Investigating:
                 Route.Plan(Target);
                 audioCues.Play(Cue.Question, Ear, .41f, .88f);
-                Say(remarks++ % 2 == 0 ? "I know I heard something." : "Who's up?");
+                Say(old == DadState.Pursuing ? Remark.Lost : Remark.Investigate);
                 break;
             case DadState.Searching:
                 searchIndex = 0;
                 nextSearch = Time.time + 1.1f;
-                Say("Hello?");
+                Say(Remark.Search);
                 break;
             case DadState.Pursuing:
                 nextRoute = Time.time + repathInterval;
                 Route.Plan(lastSeen);
-                Say("Do you have any idea what time it is?");
+                Say(Remark.Chase);
                 break;
             case DadState.ReturningToBed:
                 audioCues.Play(Cue.Sigh, Ear);
-                Say(remarks++ % 2 == 0 ? "Must've been the house settling." : "I've gotta be up in four hours.");
+                Say(Remark.Empty);
+                homeLine = true;
                 Route.Plan(bedside);
                 nextRoute = Time.time + 1;
                 break;
             case DadState.Caught:
+                Say(Remark.Caught);
                 child.GetComponent<PrototypeHUD>().Caught();
                 break;
         }
@@ -178,9 +196,10 @@ public sealed class DadBrain : MonoBehaviour
         }
         if (State == DadState.Sleeping && Time.time >= nextSnore)
         {
-            snore = audioCues.Play(Cue.Snore, Ear, .8f);
+            bool soft = ++breaths % 4 == 0;
+            snore = audioCues.Play(soft ? Cue.Breath : Cue.Snore, Ear, soft ? .3f : .73f);
             snoreClip = snore.clip;
-            nextSnore = Time.time + 3.25f;
+            nextSnore = Time.time + 3.22f + .17f * Mathf.Sin(breaths * 2.3f);
         }
         if (State == DadState.GettingUp)
         {
@@ -234,7 +253,7 @@ public sealed class DadBrain : MonoBehaviour
             if (State != DadState.Pursuing)
             {
                 if (exposure >= exposureTime) Change(DadState.Pursuing);
-                else if (exposure > .14f) Say("Hmm?");
+                else if (exposure > .14f) Say(Remark.Suspect);
             }
         }
         else exposure = Mathf.Max(0, exposure - .13f);
@@ -292,14 +311,6 @@ public sealed class DadBrain : MonoBehaviour
             if (facing.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(facing);
         }
         else Route.Travel(State == DadState.Pursuing ? pursuitSpeed : walkSpeed, dt);
-        stepDistance += Vector3.Distance(start, transform.position);
-        if (stepDistance > .73f)
-        {
-            stepDistance = 0;
-            bool upstairs = start.y >= 2.72f;
-            audioCues.Play(Cue.Shoe, start + Vector3.up * .13f, upstairs ? .52f : .76f, upstairs ? .82f : 1.05f);
-        }
-
         if (State == DadState.Investigating && (Route.Arrived || StateTime > 28))
             Change(DadState.Searching);
         else if (State == DadState.Searching)
@@ -314,6 +325,7 @@ public sealed class DadBrain : MonoBehaviour
         }
         else if (State == DadState.ReturningToBed)
         {
+            if (StateTime > 5 && homeLine) { Say(Remark.Return); homeLine = false; }
             Awareness = Mathf.Max(0, Awareness - decay * dt);
             if (!Route.Arrived) return;
             if (Vector3.Distance(transform.position, bedside) < .33f)

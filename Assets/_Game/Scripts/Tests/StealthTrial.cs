@@ -147,12 +147,14 @@ public class StealthTrial:MonoBehaviour
         Check(low<bus.Level(NoiseKind.Tile) && bus.Last.Intensity>bus.Level(NoiseKind.Carpet),"gait strengths");
         yield return Wait(12);
         Check(dad.State==DadState.Sleeping,"quiet before alarm");
+        int starts=0, alarms=0;
+        bus.Emitted += e => { if(e.Kind==NoiseKind.Microwave) starts++; if(e.Kind==NoiseKind.Alarm) alarms++; };
         Warp(1.02f,0,8.04f);
         Aim(new(.61f,1.12f,8.94f));
         Check(bus.Last.Kind==NoiseKind.Microwave,"microwave "+hand.Prompt);
         Warp(8,2.8f,7.74f);Aim(new(9.1f,3.38f,7.86f));
         yield return Until(DadState.Stirring,6);
-        Check(bus.Last.Kind==NoiseKind.Alarm,"alarm fired");
+        Check(bus.Last.Kind==NoiseKind.Alarm && starts==1 && alarms==1,"alarm fired once");
         yield return Until(DadState.Suspicious,3);
         yield return Until(DadState.GettingUp,4);
         yield return Until(DadState.Investigating,4);

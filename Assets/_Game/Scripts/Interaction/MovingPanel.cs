@@ -14,6 +14,8 @@ public sealed class MovingPanel : HouseAction
     [SerializeField] NoiseKind kind = NoiseKind.Door;
     [SerializeField] bool slams;
     HouseNoise actor;
+    HouseSounds handle;
+    public float Openness => Mathf.SmoothStep(0, 1, progress);
     public bool IsPassage => kind == NoiseKind.Door;
     public bool IsOpen => progress > 0.98f;
     public bool IsClosed => !opening && progress == 0;
@@ -36,6 +38,7 @@ public sealed class MovingPanel : HouseAction
         actor = null;
         opening = true;
         careful = false;
+        handle = sounds;
         sounds.AtDoor(Threshold);
     }
     readonly Collider[] contacts = new Collider[12];
@@ -54,7 +57,8 @@ public sealed class MovingPanel : HouseAction
         careful = slow;
         actor = hand.Noise;
         if (opening) actor.Panel(kind, gameObject, panel.bounds.center, slow);
-        hand.Sounds.Door(!opening, slow);
+        handle = hand.Sounds;
+        handle.Door(panel.bounds.center, kind, opening, slow);
     }
 
     void Update()
@@ -67,9 +71,10 @@ public sealed class MovingPanel : HouseAction
         // Short sweeps stop at the player or a loose item. Use again to reverse.
         while (progress != end)
         {
-            float next = Mathf.MoveTowards(progress, end, 0.018f);
-            Quaternion angle = closed * Quaternion.Euler(0, drawerTravel == 0 ? openingAngle * next : 0, 0);
-            Vector3 offset = closed * Vector3.forward * (drawerTravel * next);
+            float next = Mathf.MoveTowards(progress, end, 0.012f);
+            float eased = Mathf.SmoothStep(0, 1, next);
+            Quaternion angle = closed * Quaternion.Euler(0, drawerTravel == 0 ? openingAngle * eased : 0, 0);
+            Vector3 offset = closed * Vector3.forward * (drawerTravel * eased);
             Vector3 center = origin + offset + angle * panel.transform.localPosition;
             Quaternion world = transform.parent.rotation * angle;
             int count = Physics.OverlapBoxNonAlloc(transform.parent.TransformPoint(center),
@@ -88,6 +93,7 @@ public sealed class MovingPanel : HouseAction
             }
             transform.SetLocalPositionAndRotation(origin + offset, angle);
             progress = next;
+            if (progress == 0 && handle && (!slams || careful)) handle.Shut(panel.bounds.center, kind, careful);
             if (progress == 0 && actor)
                 actor.Panel(slams && !careful ? NoiseKind.Slam : kind, gameObject, Threshold + Vector3.up * 0.6f, careful);
         }

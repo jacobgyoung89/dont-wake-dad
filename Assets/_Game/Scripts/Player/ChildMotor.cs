@@ -20,6 +20,21 @@ public sealed class ChildMotor : MonoBehaviour
     public event System.Action<HidingSpot> Entering;
     Transform eyes;
     Vector3 velocity;
+    Camera lens;
+    float field, settle;
+    void Tuck(bool entering)
+    {
+        GetComponent<HouseCues>().Play(Cue.Cloth, eyes.position, entering ? .32f : .25f, entering ? .86f : 1.08f);
+        settle = .26f;
+    }
+
+    void LateUpdate()
+    {
+        if (settle <= 0) return;
+        settle = Mathf.Max(0, settle - Time.deltaTime);
+        lens.fieldOfView = field - 4 * Mathf.SmoothStep(0, 1, settle / .26f);
+    }
+
     float pitch, fall, stamina, stride;
     bool exhausted;
     public float Sensitivity { get => sensitivity; set => sensitivity = Mathf.Clamp(value, .01f, .5f); }
@@ -27,7 +42,9 @@ public sealed class ChildMotor : MonoBehaviour
     void Awake()
     {
         body = GetComponent<CharacterController>();
-        eyes = GetComponentInChildren<Camera>().transform;
+        lens = GetComponentInChildren<Camera>();
+        field = lens.fieldOfView;
+        eyes = lens.transform;
         // Footing needs scene-specific board and tile colliders. An empty component cannot provide them.
         if (!TryGetComponent(out footing))
             throw new System.InvalidOperationException("Player is missing Footing. Reopen Prototype_House from disk.");
@@ -102,6 +119,7 @@ public sealed class ChildMotor : MonoBehaviour
         previousPitch = pitch;
         Entering?.Invoke(spot);
         Hideout = spot;
+        Tuck(true);
         body.enabled = false;
         velocity = Vector3.zero;
         stride = fall = pitch = 0;
@@ -135,6 +153,7 @@ public sealed class ChildMotor : MonoBehaviour
         Resize(crouchedEye);
         body.enabled = true;
         Hideout = null;
+        Tuck(false);
         return true;
     }
 

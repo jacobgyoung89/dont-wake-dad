@@ -17,7 +17,9 @@ public sealed class SnackKit : MonoBehaviour
     public float Progress => task == Task.None ? 0 : Mathf.Clamp01((Time.time - began) / duration);
     enum Task { None, Open, Seal, Pour }
     Task task;
-    float began, duration;
+    float began, duration, collected;
+    bool quietly;
+    Vector3 seamSize, pourStart;
     Vector3 slot, packetHome;
     Hand hand;
     Transform label;
@@ -32,6 +34,7 @@ public sealed class SnackKit : MonoBehaviour
             looseItems == null || looseItems.Length == 0 || System.Array.Exists(looseItems, item => !item))
             throw new System.InvalidOperationException("Incomplete SnackKit. Validate the saved Prototype_House scene.");
         label = cartonArt.GetComponentInChildren<TextMesh>(true).transform;
+        seamSize = seal.localScale;
         slot = carton.transform.position;
         packetHome = packet.transform.position;
         ShowFill(0);
@@ -78,6 +81,8 @@ public sealed class SnackKit : MonoBehaviour
 
     void StartAction(Task action, bool slow)
     {
+        quietly = slow;
+        pourStart = carton.transform.position;
         task = action;
         began = Time.time;
         duration = action == Task.Pour ? pourSeconds : slow ? carefulSeconds : quickSeconds;
@@ -92,21 +97,23 @@ public sealed class SnackKit : MonoBehaviour
     {
         var pos = glass.transform.position;
         var right = Vector3.ProjectOnPlane(hand.Motor.Eyes.right, Vector3.up).normalized;
-        float tilt = Mathf.SmoothStep(0, 1, progress * 5);
+        float tilt = Mathf.SmoothStep(0, 1, progress * 5) * Mathf.SmoothStep(0, 1, (1 - progress) * 8);
+        Vector3 anchor = Vector3.Lerp(pourStart, pos + right * .135f + Vector3.up * .34f, tilt);
         carton.Show(true);
-        carton.MoveTo(pos + right * .18f + Vector3.up * .32f);
+        carton.MoveTo(anchor);
         cartonArt.rotation = Quaternion.AngleAxis(tilt * 98, Vector3.Cross(Vector3.up, -right));
-        var top = pos + right * .18f + Vector3.up * .32f + cartonArt.up * .12f;
-        var bottom = pos + Vector3.up * Mathf.Lerp(-.082f, .06f, Mathf.InverseLerp(.16f, 1, progress));
-        stream.gameObject.SetActive(progress > .16f);
+        var top = anchor + cartonArt.up * .127f;
+        var bottom = pos + Vector3.up * Mathf.Lerp(-.082f, .06f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.18f, .9f, progress)));
+        stream.gameObject.SetActive(progress > .18f && progress < .9f);
         stream.position = (top + bottom) / 2;
         stream.up = (top - bottom).normalized;
-        stream.localScale = new Vector3(.024f, (top - bottom).magnitude / 2, .024f);
-        ShowFill(Mathf.InverseLerp(.16f, 1, progress));
+        stream.localScale = new Vector3(.017f, (top - bottom).magnitude / 2, .017f);
+        ShowFill(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.18f, .9f, progress)));
     }
 
     void EndAction(bool complete)
     {
+        if (!complete) GetComponent<HouseCues>().Interrupt();
         if (task == Task.Pour)
         {
             Filled = complete;
@@ -121,10 +128,14 @@ public sealed class SnackKit : MonoBehaviour
             seal.gameObject.SetActive(Open);
             if (Open && Count == 0)
             {
+                collected = Time.time + 1.25f;
                 Count = session.Definition.cookies;
                 session.SetObjective(0, true);
             }
         }
+        seal.localScale = seamSize;
+        seal.localRotation = Quaternion.identity;
+        seal.gameObject.SetActive(Open);
         task = Task.None;
     }
 
@@ -140,14 +151,22 @@ public sealed class SnackKit : MonoBehaviour
                 return "Interrupted";
             }
             if (pouring) AnimatePour(Progress);
+            else
+            {
+                float t = Mathf.SmoothStep(0, 1, task == Task.Open ? Progress : 1 - Progress);
+                seal.gameObject.SetActive(true);
+                seal.localScale = Vector3.Scale(seamSize, new Vector3(t, 1 + Mathf.Sin(t * Mathf.PI), t));
+                seal.localRotation = Quaternion.Euler(-26 * Mathf.Sin(t * Mathf.PI), 0, 0);
+            }
             if (Progress >= 1) EndAction(true);
-            return pouring ? "Pouring milk" : "Handling wrapper";
+            return pouring ? "Pouring milk" : quietly ? "Carefully folding wrapper" : "Handling wrapper";
         }
         if (drop) return null;
         if (action == packet)
         {
             if (!hand.Held && Keyboard.current?.gKey.wasPressedThisFrame == true) hand.Take(packet);
             else if (use || careful) StartAction(Open ? Task.Seal : Task.Open, careful);
+            if (Time.time < collected && task == Task.None) return "Six cookies pocketed   /   F  Reseal";
             string verb = Open ? "Seal packet" : Count > 0 ? "Reopen packet" : "Take cookies";
             return "E  " + verb + "     F  Quietly" + (!hand.Held ? "     G  Move" : "");
         }

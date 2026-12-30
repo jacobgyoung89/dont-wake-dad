@@ -119,3 +119,11 @@ Use small domestic sounds to convey location and danger. Keep feedback audible o
 
 Tune hearing thresholds, sprint limits, eye height and hiding rules during playtests. Keep extra briefing variants for later evaluation. No multiplayer, crafting, complex inventory or procedural house generation.
 
+
+## Night mix and touch feedback · 5C
+
+A missing snore warns that Dad is listening. Slippers follow the feet on his animated rig, with softer upstairs contacts and a separate stair tread. The listener shares the house's transmission rules. Changing the mix never changes awareness, scoring or which noises travel through a closed door.
+
+Use E for the quick wrapper or panel action and F to slow down. The seam unfolds and the action prompt identifies careful handling. G still moves the packet. A glass on a clear surface receives milk during the middle of the carton tilt. Powering the microwave starts the four-second hazard. A second use silences the motor and cancels the alarm. Entering cover gives a short settling motion and cloth rustle. A catch freezes scoring immediately while Dad delivers one of three short reprimands.
+
+Subtitle dialogue, breath studies and nonmusical score stand-ins remain provisional. See [5C audio notes](AUDIO_5C.md) and [recording list](RECORDING_5C.md).

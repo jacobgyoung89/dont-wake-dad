@@ -186,11 +186,11 @@ public sealed class MissionView : MonoBehaviour
     {
         Header("PREFERENCES");
         Label("SETTINGS", 80, 122, 60, paper, bold: true);
-        options = new Text[4];
-        string[] names = { "Mouse sensitivity", "Master volume", "Sound effects", "Display" };
+        options = new Text[5];
+        string[] names = { "Mouse sensitivity", "Master volume", "Sound effects", "Display", "Music" };
         for (int i = 0; i < names.Length; i++)
         {
-            float y = 244 + 73 * i;
+            float y = 216 + 62 * i;
             int row = i;
             Label(names[i], 85, y + 8, 22, paper);
             Button("-", 333, y, 48, () => Adjust(row, -1));
@@ -205,6 +205,7 @@ public sealed class MissionView : MonoBehaviour
     void Adjust(int index, int direction)
     {
         settings.Adjust(index, direction);
+        settings.GetComponent<HouseCues>().Click();
         RefreshSettings();
         radio.PlayOneShot(click, .25f);
     }
@@ -214,6 +215,7 @@ public sealed class MissionView : MonoBehaviour
         options[0].text = settings.Sensitivity.ToString("0.000");
         options[1].text = Mathf.RoundToInt(settings.Master * 100) + "%";
         options[2].text = Mathf.RoundToInt(settings.Effects * 100) + "%";
+        options[4].text = Mathf.RoundToInt(settings.Music * 100) + "%";
         options[3].text = settings.Fullscreen ? "Fullscreen" : "Windowed";
     }
 
@@ -290,7 +292,7 @@ public sealed class MissionView : MonoBehaviour
         tracker.gameObject.SetActive(false);
         prompt.gameObject.SetActive(false);
         hint.text = "";
-        caption.text = Lawn;
+        caption.text = session.Reaction ?? Lawn;
     }
 
     public void GameplayText(string context, string line)

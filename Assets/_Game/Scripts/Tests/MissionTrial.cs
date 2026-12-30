@@ -156,6 +156,7 @@ public class MissionTrial:MonoBehaviour {
         if(loud){
             yield return Travel(1.02f,7.97f);
             yield return Use(new(.61f,1.12f,8.94f));
+            yield return Shot("Timer");
             yield return Travel(6.23f,7.43f);
             yield return Travel(6.28f,5.57f);
             yield return Travel(7.94f,5.77f);
@@ -294,10 +295,19 @@ public class MissionTrial:MonoBehaviour {
         Check(s.Page==MissionPage.Settings,"settings");
         var opts=s.GetComponent<NightSettings>();
         var sensitivity=opts.Sensitivity;
+        float master=opts.Master, fx=opts.Effects, music=opts.Music;
+        opts.Adjust(4,-1);
+        Check(opts.Music<music && opts.Effects==fx && AudioListener.volume==master,"music independent");
+        opts.Adjust(4,1);opts.Adjust(2,-1);
+        Check(opts.Effects<fx && Mathf.Approximately(opts.Music,music) && AudioListener.volume==master,"effects independent");
+        opts.Adjust(2,1);
+        yield return Shot("Audio");
         yield return Click("+");
         Check(opts.Sensitivity>sensitivity,"adjust sensitivity");
         yield return Click("-");
         yield return Tap(Key.Escape);
+        Check(Mathf.Approximately(PlayerPrefs.GetFloat(NightSettings.Key+".music"),music) &&
+            Mathf.Approximately(PlayerPrefs.GetFloat(NightSettings.Key+".effects"),fx),"saved mix");
         Check(Mathf.Abs(PlayerPrefs.GetFloat(NightSettings.Key+".look")-sensitivity)<.0001f,"saved settings");
         yield return Tap(Key.Enter);yield return Shot("Brief");
         Check(s.Page==MissionPage.Briefing,"brief");

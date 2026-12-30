@@ -93,7 +93,9 @@ public sealed class DadPose : MonoBehaviour
         bool steps = pos.x>4.25f && pos.x<5.7f && pos.z>1.72f && pos.z<6.14f;
         stair = MoveTowards(stair,steps?1:0,dt*7);
         float length = Lerp(stride+run*.42f,1.075f,stair);
+        int support = FloorToInt(phase * 2);
         phase = Repeat(phase+distance/length+(!moving?Abs(yawChange)/245:0),1);
+        if (moving && dad.OnFoot && support != FloorToInt(phase * 2)) dad.Contact(steps);
         float swing = Sin(phase*PI*2), bob = Cos(phase*PI*4);
         var target = transform.rotation;
         if (state==DadState.Caught) {

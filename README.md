@@ -120,3 +120,9 @@ Read [AGENTS.md](AGENTS.md), [design](GAME_DESIGN.md), [roadmap](ROADMAP.md) and
 
 Run the current milestone checklist in the changelog, record failures and update the roadmap before requesting review. Do not start the next milestone without approval.
 
+
+## Reviewing 5C
+
+Open the saved Prototype_House and run Validate House before Play. Settings offers independent master, effects and music gains. The music channel currently plays temporary sound-design cues. Use the microwave to compare silent sleep, alert, investigation and pursuit. Try turning effects down during pause and listen again after resuming. An alarm still wakes Dad when the listener is muted.
+
+See [mix, interaction changes and checks](AUDIO_5C.md) and the [voice session sheet](RECORDING_5C.md). Keep the authored AfterHours mixer and Foley folder with the scene. No runtime downloads are required.

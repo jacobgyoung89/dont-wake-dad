@@ -31,6 +31,17 @@ public sealed class DadReview : MonoBehaviour
     readonly HashSet<DadState> visited=new();
     string last;
     int number;
+    bool offline;
+    void Record(bool selected)
+    {
+        if (!offline) return;
+        int frames = AudioRenderer.GetSampleCountForCaptureFrame();
+        if (frames <= 0) return;
+        using var samples = new Unity.Collections.NativeArray<float>(frames * 2, Unity.Collections.Allocator.Temp);
+        if (!AudioRenderer.Render(samples) || !selected) return;
+        using var output = new BinaryWriter(File.Open(folder + "/mix.pcm", FileMode.Append));
+        for (int i = 0; i < samples.Length; i++) output.Write((short)(Mathf.Clamp(samples[i], -1, 1) * 32767));
+    }
     Vector3 view, focus;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -48,6 +59,7 @@ public sealed class DadReview : MonoBehaviour
     void OnDisable()
     {
         Application.logMessageReceived-=Log;
+        if (offline) AudioRenderer.Stop();
 
     }
     void Log(string message,string trace,LogType type)
@@ -62,7 +74,7 @@ public sealed class DadReview : MonoBehaviour
         player=FindAnyObjectByType<ChildMotor>();
         cam=Camera.main;
         film=gameObject.name=="film";
-        folder=Application.isEditor?"Logs/5B/"+gameObject.name:Application.persistentDataPath+"/DadTiming";
+        folder=Application.isEditor?"Logs/5C/"+gameObject.name:Application.persistentDataPath+"/DadTiming";
         Directory.CreateDirectory(folder);
         yield return null;
         if(!Application.isEditor){
@@ -78,6 +90,15 @@ public sealed class DadReview : MonoBehaviour
         cam.enabled=false;
         cam.targetTexture=target;
         Debug.Log($"DAD {SystemInfo.processorType} {SystemInfo.graphicsDeviceName} {SystemInfo.systemMemorySize}MB {QualitySettings.names[QualitySettings.GetQualityLevel()]} {target.width}x{target.height}");
+        if (film && AudioSettings.speakerMode == AudioSpeakerMode.Stereo)
+        {
+            offline = AudioRenderer.Start();
+            if (offline)
+            {
+                File.WriteAllBytes(folder + "/mix.pcm",Array.Empty<byte>());
+                File.WriteAllText(folder + "/rate.txt",AudioSettings.outputSampleRate.ToString());
+            }
+        }
         began=Time.time;
         started=true;
         yield return new WaitForSeconds(1.24f);
@@ -209,6 +230,7 @@ public sealed class DadReview : MonoBehaviour
                 || shot=="Downstairs" || dad.State==DadState.Investigating && dad.transform.position.y>.12f && dad.transform.position.y<2.62f
                 || dad.State==DadState.Searching && dad.StateTime<1.8f || dad.State==DadState.Sleeping && visited.Contains(DadState.ReturningToBed)))
                 || dad.State is DadState.Pursuing or DadState.Caught);
+            Record(movie);
             movie &= (Time.frameCount%2)==0;
             if (record || movie || !Application.isEditor)RenderPipeline.SubmitRenderRequest(cam,request);
             if(record || movie){
@@ -226,7 +248,7 @@ public sealed class DadReview : MonoBehaviour
                 RenderTexture.active=old;
             }else if(visible && !Application.isEditor){
                 last=dad.State switch{
-                    DadState.Investigating when dad.Route.Status=="Walking"=>"Walking",
+                    DadState.Investigating when dad.Route.Status=="Walking"=>"Investigating",
                     DadState.ReturningToBed when dad.Route.Status=="Walking"=>"Walking",
                     DadState.Searching=>"Searching", DadState.Pursuing=>"Pursuing",
                     DadState.Sleeping when !returned=>"Sleeping",_=>null};
@@ -248,7 +270,7 @@ public sealed class DadReview : MonoBehaviour
             Debug.Log($"DAD {entry.Key} n={values.Count} fps={1000*values.Count/sum:F2} mean={sum/values.Count:F2} median={P(.5f):F2} p95={P(.95f):F2} p99={P(.99f):F2} worst={P(1):F2}");
         }
         if(!Application.isEditor)
-            foreach(string key in new[]{"Sleeping","Walking","Searching","Pursuing"})
+            foreach(string key in new[]{"Sleeping","Walking","Investigating","Searching","Pursuing"})
                 if(!samples.TryGetValue(key,out var series)||series.Count<4)failed=true;
         if(!returned || !session.Run.Ended || session.Run.Success || visited.Count!=9)failed=true;
         Debug.Log("DAD DONE "+!failed+" states="+visited.Count+" frames="+number);

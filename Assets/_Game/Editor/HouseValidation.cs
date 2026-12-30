@@ -62,6 +62,8 @@ public sealed class HouseValidation : IProcessSceneWithReport
             var mission = player.GetComponent<MissionSession>()?.Definition;
             if (!mission || mission.objectives == null || mission.objectives.Length != 3)
                 errors.Add("Night 01 definition");
+            var sound = player.GetComponent<HouseCues>();
+            if (!sound || !sound.Complete) errors.Add("Missing saved mixer, Foley, appliance, or cue binding");
             var kit = player.GetComponent<SnackKit>();
             if (kit)
             {
@@ -90,13 +92,13 @@ public sealed class HouseValidation : IProcessSceneWithReport
                 while (property.NextVisible(true))
                 {
                     if (property.isArray && property.propertyType == SerializedPropertyType.Generic &&
-                        property.arraySize == 0 && script is not HouseCues)
+                        property.arraySize == 0)
                         errors.Add(id + "." + property.propertyPath + " empty");
                     if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
                     var obj = property.objectReferenceValue;
-                    // Generated sound effects are the default. Clip overrides are optional.
+                    // Only voice takes can be intentionally unassigned. A broken asset GUID still fails.
                     if (!obj && property.objectReferenceEntityIdValue == default &&
-                        (script is HouseSounds || script is HouseCues)) continue;
+                        script is HouseCues && property.propertyPath.StartsWith("recordings.Array.data[", StringComparison.Ordinal)) continue;
                     if (!obj || obj is Component c && c.gameObject.scene != scene)
                         errors.Add(id + "." + property.propertyPath);
                 }

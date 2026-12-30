@@ -1,0 +1,41 @@
+# Unity regenerates these locally
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ss]erverData/
+*.log
+*.stacktrace
+/crashlytics-build.properties
+/[Cc]rashReports/
+/*BackUpThisFolder_ButDontShipItWithYourGame/
+/*BurstDebugInformation_DoNotShip/
+
+# Local tools and generated project files
+/.vs/
+/.vscode/
+/.idea/
+/.consulo/
+/.gradle/
+/.vsconfig
+/*.csproj
+/*.sln
+/*.slnx
+/*.unityproj
+/*.booproj
+/*.pidb
+/*.suo
+/*.user
+/*.userprefs
+/*.DotSettings.user
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Assets, their metadata, Packages and ProjectSettings belong in Git.
+

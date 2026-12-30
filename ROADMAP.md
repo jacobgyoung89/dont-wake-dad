@@ -1,0 +1,60 @@
+# Development roadmap
+
+Aim for 30–45 days total. Each milestone ends with the checks below, a changelog entry and owner review. Approval is required to start the next milestone.
+
+## 1. Project Foundation — approved
+
+- [x] Inspect editor version, package lock, template assets and project settings.
+- [x] Establish the source folders, metadata, Git exclusions and five project documents.
+- [x] Check PC URP, Linear, Input System, Windows, text serialization and visible metadata. Record quality choices and dependency decisions.
+- [x] Create Prototype_House without gameplay or scene objects. Preserve the template.
+- [x] Compile and load the scene in the pinned editor. Record results and manual steps in CHANGELOG.md and README.md.
+
+## 2. Core Player and House Prototype — approved
+
+- [x] Verify child-height movement, look, crouch, sprint, stair traversal, collision and headroom in Unity Play Mode.
+- [x] Reach the kitchen from bed and return. Operate a door, pick up and place an object and distinguish careful and quick use.
+- [x] Repeat the route after restart with fresh scene state and confirm both downstairs approaches are accessible.
+- [x] Owner approved the prototype for stealth development. Keep controller comfort, capture and sound balance on the recurring manual checklist.
+
+## 3. Dad AI and Noise-Based Stealth — approved
+
+- [x] Compare footsteps across speeds and surfaces. Confirm distance, closed panels, floor separation and walls affect noise. Traverse the quiet route.
+- [x] Observe sleeping, stirring, suspicion, getting up, investigation, search, pursuit, return and capture. Move after a sound and verify Dad investigates the old area.
+- [x] Test blocked sight, crouched cover, witnessed and unseen hiding, escape, pursuit, navigation across both storeys, blocked doors and restart.
+- [x] Exercise the bedroom to kitchen return route, item handling, sleep bluff, debug toggle and pause through the Input System.
+- [x] Owner approved progression to the playable mission. Keep difficulty, warning clarity, spatial audio and comfort on the manual checklist.
+
+## 4. First Complete Playable Mission — implemented, awaiting owner review
+
+- [x] Play Night 1 with virtual input from menu and briefing through cookie retrieval, pouring, cleanup, transport and return to bed. Verify premature sleep and the quiet S result.
+- [x] Retry and win after an alarm and an unseen escape under the dining table. Check score, time, noise, evidence, grade boundaries, saved best and pause.
+- [x] Get caught, verify the Grounded result and start a fresh attempt from the main menu.
+- [x] Stabilize editor startup. Validate the actual open scene, cycle Play Mode three times, rerun movement, stealth and mission regressions, and verify the rebuilt Windows player.
+- [ ] Owner confirmation of manual Play Mode startup and repeat play after the stabilization pass.
+- [ ] Have a new player finish a Windows build without developer coaching. Record confusing moments and demo blockers.
+
+## 5. Production Environment and Visuals
+
+- [ ] Replace visible blockout art across the shared house. Check consistent scale, period details, material response and asset licenses.
+- [ ] Walk every route at child height. Confirm warm and cool lighting, readable hazards, interaction feedback and audible cues.
+- [ ] Replay Night 1 after art changes. Profile the busiest rooms and document any performance gaps.
+
+## 6. Additional Missions and Gameplay Content
+
+- [ ] Complete Nights 2–5 in the same house with distinct objectives. Verify each failure, restart and success path.
+- [ ] Test all five missions in sequence and individually. Check progression, ratings and reset behavior.
+- [ ] Time a fresh campaign against 30–60 minutes. Keep only variations that preserve solvable routes.
+
+## 7. Polish, Optimization and Testing
+
+- [ ] Verify controls, audio mix, UI legibility, settings and transitions across supported resolutions.
+- [ ] Profile representative routes on documented modest Windows hardware. Meet 60 FPS at the chosen baseline and investigate frame spikes.
+- [ ] Run full campaign and demo regressions. Resolve release blockers, document known issues and verify clean logs.
+
+## 8. Steam Demo and Commercial Release
+
+- [ ] Verify clean Steam installs and launches on Windows. Demo ends after Night 1 and the full build includes all five nights.
+- [ ] Confirm store copy, screenshots, pricing, credits, licenses, depot contents and build versions with the owner.
+- [ ] Test the release candidates and rollback procedure. Obtain explicit release approval before publishing. Verify live downloads and record release notes.
+

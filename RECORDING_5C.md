@@ -27,3 +27,10 @@ One consenting adult actor, tired suburban dad, intimate conversational level. R
 | 20 | Dad_Caught_1.wav | Dry, finish in under 1.6 seconds | Tomorrow, you're mowing the lawn. |
 | 21 | Dad_Caught_2.wav | Dry, finish in under 1.6 seconds | Nice try. You're grounded. |
 | 22 | Dad_Caught_3.wav | Dry, finish in under 1.6 seconds | Cookies? At three? Seriously? |
+
+### Added for Night 02
+
+| Slot | WAV | Direction | Subtitle |
+| --- | --- | --- | --- |
+| 23 | Dad_Television_1.wav | Drowsy, listening | Is that the television? |
+| 24 | Dad_Television_2.wav | Firm but tired | Somebody better not be playing video games. |

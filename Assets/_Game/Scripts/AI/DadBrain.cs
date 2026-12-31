@@ -42,7 +42,7 @@ public sealed class DadBrain : MonoBehaviour
     float exposure, nextLine, subtitleUntil, lastRedirect;
     bool committed;
     int searchIndex, breaths;
-    int[] takes = new int[11];
+    int[] takes = new int[12];
     bool homeLine;
     string line;
     HidingSpot witnessed;
@@ -78,6 +78,7 @@ public sealed class DadBrain : MonoBehaviour
         if (State == DadState.Caught) return;
         Heard = noise.Received(e, Ear);
         if (Heard <= hearingFloor) return;
+        if (e.Kind == NoiseKind.Television && Heard > 12) Say(Remark.Television);
         if (e.Kind == NoiseKind.Alarm) Say(Remark.Alarm);
         if (!OnFoot)
         {
@@ -112,7 +113,8 @@ public sealed class DadBrain : MonoBehaviour
         if (!caught && Time.time < nextLine) return;
         int key = (int)context;
         if (caught) takes[key] = Time.frameCount % 3;
-        int index = key * 2 + takes[key]++ % (caught ? 3 : 2);
+        int count = caught && !child.GetComponent<MissionSession>().Arcade ? 3 : 2;
+        int index = (context == Remark.Television ? 23 : key * 2) + takes[key]++ % count;
         line = DadLines.Text[index];
         subtitleUntil = Time.time + audioCues.Speak(index, caught);
         nextLine = subtitleUntil + .82f;

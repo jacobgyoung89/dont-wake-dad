@@ -12,6 +12,8 @@ public sealed class Hand : MonoBehaviour
     Transform eyes;
     CarryItem held;
     SnackKit snacks;
+    OrbitStation station;
+    MissionSession session;
     public CarryItem Held => held;
     Vector3 dropPoint, placePoint;
     bool canDrop, canPlace;
@@ -23,6 +25,8 @@ public sealed class Hand : MonoBehaviour
         Sounds = GetComponent<HouseSounds>();
         Noise = GetComponent<HouseNoise>();
         Motor = GetComponent<ChildMotor>();
+        station = GetComponent<OrbitStation>();
+        session = GetComponent<MissionSession>();
         snacks = GetComponent<SnackKit>();
         eyes = GetComponentInChildren<Camera>().transform;
     }
@@ -40,6 +44,7 @@ public sealed class Hand : MonoBehaviour
 
     void LateUpdate()
     {
+        if (station.OwnsInput) { Prompt = null; return; }
         var keys = Keyboard.current;
         if (Time.timeScale == 0 || keys == null) return;
         Aim(keys.eKey.wasPressedThisFrame, keys.fKey.wasPressedThisFrame, keys.qKey.wasPressedThisFrame);
@@ -78,7 +83,12 @@ public sealed class Hand : MonoBehaviour
             held.Show(visible);
             held.MoveTo(visible ? grip : start);
         }
-        Prompt = snacks.Context(action, info, use, careful, drop);
+        if (session.Arcade)
+        {
+            Prompt = station.Context(info.collider, use, careful, drop);
+            if (station.Focused) return;
+        }
+        else Prompt = snacks.Context(action, info, use, careful, drop);
         if (Prompt != null) return;
         if (held)
         {

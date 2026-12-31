@@ -10,7 +10,7 @@ The AI controls reaction time, visibility, route movement, capture and statistic
 
 ## Suburban Midnight Nostalgia · 5A
 
-It is October 2003. The bedroom clock reads 2:37 AM. Cool blue windows, warm pools around lamps, turned wood, patterned textiles and family snapshots establish a familiar home at child height. The imaginary Lunar Patrol print links the bedroom rocket and the magazine by the CRT. The console is scenery only.
+It is October 2003. The bedroom clock reads 2:37 AM. Cool blue windows, warm pools around lamps, turned wood, patterned textiles and family snapshots establish a familiar home at child height. The imaginary Lunar Patrol print links the bedroom rocket and the magazine by the CRT. The console becomes interactive on Night 02.
 
 The red Midnight Chips package and the blue and cream Clover carton should read against oak and enamel. Solar Loops is a decoy. Keep decorative props off the work area and preserve the darker worn patches on noisy steps and floorboards. The glass has a pale rim, fluting and a transparent wall. The same milk level and stream transforms still animate during preparation. Exterior views are illustrations. No outside route is playable.
 
@@ -78,7 +78,7 @@ Use reusable mission definitions with separate per-attempt progress. Update a mi
 | Night | Working brief | Design focus |
 | --- | --- | --- |
 | 1 · Operation Midnight Snack | Pocket six cookies, pour milk, carry the glass back to bed. | Teach noise, handling and the return trip. Demo boundary. |
-| 2 · Saturday Night | Sneak downstairs and play video games. | Manage TV and console noise. |
+| 2 · Just One More Level | Sneak downstairs and play video games. | Manage TV and console noise. |
 | 3 · The Forbidden Feast | Prepare a midnight meal. | Sequence tasks around noisy appliances. |
 | 4 · The Great Escape | Retrieve a confiscated controller from Dad's bedroom. | Handle close proximity and escape. |
 | 5 · The Ultimate Heist | Complete several household objectives. | Combine learned skills under greater pressure. |
@@ -127,3 +127,9 @@ A missing snore warns that Dad is listening. Slippers follow the feet on his ani
 Use E for the quick wrapper or panel action and F to slow down. The seam unfolds and the action prompt identifies careful handling. G still moves the packet. A glass on a clear surface receives milk during the middle of the carton tilt. Powering the microwave starts the four-second hazard. A second use silences the motor and cancels the alarm. Entering cover gives a short settling motion and cloth rustle. A catch freezes scoring immediately while Dad delivers one of three short reprimands.
 
 Subtitle dialogue, breath studies and nonmusical score stand-ins remain provisional. See [5C audio notes](AUDIO_5C.md) and [recording list](RECORDING_5C.md).
+
+## Night 02 • Just One More Level
+
+At 12:15 AM, "Bedtime is temporary. High scores are forever." Finish the first night to unlock the second. Take the coffee-table controller, operate the television and console, reach 3,600 in Orbit Invaders, shut both devices down and pretend to sleep. The optional goal is to let Dad sleep. See [mission guide](MISSION_6A.md).
+
+Focusing the television only redirects input and frames the tube. Dad can hear the set and spot the child throughout play. Looking away leaves the round waiting. Powered equipment can still give away the room. A round loss costs the arcade score, while an actual capture ends the mission. Global listening preferences and the TV volume are separate.

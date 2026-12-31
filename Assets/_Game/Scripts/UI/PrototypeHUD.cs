@@ -23,7 +23,7 @@ public sealed class PrototypeHUD : MonoBehaviour
     void Update()
     {
         var keys = Keyboard.current;
-        if (keys == null) return;
+        if (keys == null || mission.Station.OwnsInput) return;
         if (keys.escapeKey.wasPressedThisFrame) { mission.Back(); return; }
         if (mission.Active)
         {
@@ -31,9 +31,11 @@ public sealed class PrototypeHUD : MonoBehaviour
             if (keys.tabKey.wasPressedThisFrame) view.ShowObjectives();
             return;
         }
-        if (keys.enterKey.wasPressedThisFrame)
+        if (mission.Page == MissionPage.Selection && keys.digit2Key.wasPressedThisFrame) mission.Choose(2);
+        else if (keys.enterKey.wasPressedThisFrame)
         {
-            if (mission.Page == MissionPage.Menu) mission.Brief();
+            if (mission.Page == MissionPage.Menu) mission.SelectMission();
+            else if (mission.Page == MissionPage.Selection) mission.Choose(1);
             else if (mission.Page == MissionPage.Briefing) mission.Begin();
             else if (mission.Page is MissionPage.Settings or MissionPage.Paused) mission.Back();
         }

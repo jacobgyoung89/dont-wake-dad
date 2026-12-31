@@ -5,7 +5,7 @@ using UnityEngine;
 public enum NoiseKind
 {
     Carpet, Hardwood, Tile, Concrete, Stairs, Creak, Door, Slam, Refrigerator,
-    Cabinet, Drawer, Drop, Collision, Wrapper, Microwave, Alarm, Glass, Pour
+    Cabinet, Drawer, Drop, Collision, Wrapper, Microwave, Alarm, Glass, Pour, Television
 }
 
 public readonly struct NoiseEvent
@@ -51,7 +51,7 @@ public sealed class HouseNoise : MonoBehaviour
         NoiseKind.Door => door, NoiseKind.Slam => slam, NoiseKind.Refrigerator => refrigerator,
         NoiseKind.Cabinet => cabinet, NoiseKind.Drawer => drawer, NoiseKind.Drop => drop,
         NoiseKind.Collision => collision, NoiseKind.Wrapper => wrapper,
-        NoiseKind.Microwave => microwave, NoiseKind.Alarm => alarm,
+        NoiseKind.Microwave => microwave, NoiseKind.Television => 100, NoiseKind.Alarm => alarm,
         NoiseKind.Glass => glass, NoiseKind.Pour => pour, _ => 0
     };
 

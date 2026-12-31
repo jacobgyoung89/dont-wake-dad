@@ -139,8 +139,17 @@ public sealed class HouseCues : MonoBehaviour
         handling = null;
     }
 
+    public void Arcade(AudioClip clip, Vector3 at, float gain)
+    {
+        int i = cursor;
+        cursor = (cursor + 1) % Pool;
+        if (sources[i] == fading) fading = null;
+        StartSource(i, Bus.Household, clip, at, gain * Transmission(at));
+    }
+
     void Listen(NoiseEvent e)
     {
+        if (e.Kind == NoiseKind.Television) return;
         // Panel contacts and motor power follow actual motion, even under incident cooldown.
         if (e.Kind is NoiseKind.Door or NoiseKind.Microwave or NoiseKind.Refrigerator or NoiseKind.Drawer or NoiseKind.Cabinet) return;
         Cue cue = e.Kind switch

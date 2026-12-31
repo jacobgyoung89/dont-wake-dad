@@ -17,12 +17,13 @@ public sealed class MissionView : MonoBehaviour
     readonly List<(Image face, Color tint, Action press)> buttons = new();
     MissionSession session;
     NightSettings settings;
-    MissionDefinition definition;
+    MissionDefinition definition => session.Definition;
     Canvas canvas;
     RectTransform root;
     Camera eyes;
     Font font;
     Text[] objectives, options;
+    Image dot, border;
     Text action, caption, hint, optional;
     Image prompt, progress;
     RectTransform tracker;
@@ -36,7 +37,7 @@ public sealed class MissionView : MonoBehaviour
     {
         session = owner;
         settings = controls;
-        definition = owner.Definition;
+
         eyes = GetComponentInChildren<Camera>();
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var go = new GameObject("Night watch", typeof(RectTransform), typeof(Canvas));
@@ -145,10 +146,21 @@ public sealed class MissionView : MonoBehaviour
                 Header("AFTER HOURS     /     2003");
                 Label("DON'T", 78, 131, 98, paper, bold: true);
                 Label("WAKE DAD", 78, 225, 98, gold, bold: true);
-                Button("PLAY", 85, 414, 294, session.Brief, true);
+                Button("PLAY", 85, 414, 294, session.SelectMission, true);
                 Button("SETTINGS", 85, 478, 294, session.Options);
                 Button("QUIT", 85, 542, 294, Quit);
                 Label("ENTER    /    PLAY", 85, 650, 15, quiet, bold: true);
+                break;
+            case MissionPage.Selection:
+                Header("AFTER HOURS     /     2003");
+                Label("SELECT MISSION", 82, 126, 49, paper, bold: true);
+                Button("01    OPERATION MIDNIGHT SNACK", 85, 245, 460, () => session.Choose(1), true);
+                Label(session.Record(1), 89, 303, 18, mint);
+                if (session.Unlocked)
+                    Button("02    JUST ONE MORE LEVEL", 85, 380, 460, () => session.Choose(2));
+                else Label("02    JUST ONE MORE LEVEL", 89, 386, 22, quiet, bold: true);
+                Label(session.Unlocked ? session.Record(2) : "Locked    /    Finish Mission 01 to unlock", 89, 438, 18, mint);
+                Button("BACK", 85, 587, 158, session.Back);
                 break;
             case MissionPage.Briefing:
                 Header($"MISSION   {definition.number:00}       /       {definition.clock}");
@@ -160,13 +172,13 @@ public sealed class MissionView : MonoBehaviour
                     Label((i + 1).ToString("00"), 85, 328 + 48 * i, 18, gold, bold: true);
                     Label(definition.objectives[i], 136, 321 + 48 * i, 25, paper);
                 }
-                Label("OPTIONAL     /     " + definition.optional, 85, 494, 19, mint, bold: true);
+                Label("OPTIONAL     /     " + definition.optional, 85, session.Arcade ? 526 : 494, 19, mint, bold: true);
                 Button("BEGIN MISSION", 85, 587, 253, session.Begin, true);
                 Button("BACK", 350, 587, 128, session.Back);
                 radio.PlayOneShot(click, .46f);
                 break;
             case MissionPage.Paused:
-                Header("MISSION   01     /     ON HOLD");
+                Header($"MISSION   {definition.number:00}     /     ON HOLD");
                 Label("PAUSED", 79, 135, 72, paper, bold: true);
                 Button("RESUME", 85, 295, 295, session.Back, true);
                 Button("RESTART", 85, 359, 295, () => session.Reload(true));
@@ -238,7 +250,9 @@ public sealed class MissionView : MonoBehaviour
         Stat(274, 431, "CLOSE CALLS", run.CloseCalls.ToString());
         Stat(461, 431, "EVIDENCE", run.Evidence.ToString());
         int done = Array.FindAll(run.Done, d => d).Length;
-        Label($"{done}/{run.Done.Length} primary    /    " + (run.Clean ? "No evidence left" : "Evidence left behind"),
+        if (session.Arcade)
+            Label($"Orbit Invaders   {run.ArcadeBest}     /     " + (run.Wakes == 0 ? "Dad stayed asleep" : "Dad woke up"), 85, 522, 19, mint);
+        else Label($"{done}/{run.Done.Length} primary    /    " + (run.Clean ? "No evidence left" : "Evidence left behind"),
             85, 522, 19, run.Clean ? mint : paper);
         Button("RETRY MISSION", 85, 588, 232, () => session.Reload(true), true);
         Button("MAIN MENU", 330, 588, 225, () => session.Reload(false));
@@ -253,16 +267,16 @@ public sealed class MissionView : MonoBehaviour
 
     void Gameplay()
     {
-        tracker = RectAt("Objectives", 35, 34, 320, 176);
-        Bar(0, 0, 320, 176, panel, tracker);
-        Bar(0, 0, 4, 176, gold, tracker);
-        Label("MISSION   01      /      TAB", 19, 10, 15, gold, 278, true, false, tracker);
+        tracker = RectAt("Objectives", 35, 34, 320, session.Arcade ? 206 : 176);
+        Bar(0, 0, 320, session.Arcade ? 206 : 176, panel, tracker);
+        Bar(0, 0, 4, session.Arcade ? 206 : 176, gold, tracker);
+        Label($"MISSION   {definition.number:00}      /      TAB", 19, 10, 15, gold, 278, true, false, tracker);
         objectives = new Text[definition.objectives.Length];
         for (int i = 0; i < objectives.Length; i++)
             objectives[i] = Label("", 19, 42 + 29 * i, 18, paper, 278, false, false, tracker);
-        optional = Label("", 19, 136, 15, quiet, 278, false, false, tracker);
-        Bar(636, 356, 8, 8, panel);
-        Bar(638, 358, 4, 4, paper);
+        optional = Label("", 19, session.Arcade ? 166 : 136, 15, quiet, 278, false, false, tracker);
+        border = Bar(636, 356, 8, 8, panel);
+        dot = Bar(638, 358, 4, 4, paper);
         prompt = Bar(436, 397, 408, 40, panel);
         action = Label("", 0, 7, 17, paper, 408, true, true, prompt.transform);
         progress = Bar(0, 37, 408, 3, gold, prompt.transform);
@@ -299,13 +313,16 @@ public sealed class MissionView : MonoBehaviour
     {
         if (!tracker || !session.Active) return;
         bool visible = Time.time < showUntil || Keyboard.current?.tabKey.isPressed == true;
-        tracker.gameObject.SetActive(visible);
-        if (visible) optional.text = session.Snacks.Evidence() == 0 ? "Optional   /   No evidence" : "Optional   /   Clean up evidence";
+        bool playing = session.Station.Focused;
+        dot.enabled = border.enabled = !playing;
+        tracker.gameObject.SetActive(visible && !playing);
+        if (playing) context = null;
+        if (visible) optional.text = session.Arcade ? (session.Run.Wakes == 0 ? "Optional   /   Don't wake Dad" : "Dad woke up") : session.Snacks.Evidence() == 0 ? "Optional   /   No evidence" : "Optional   /   Clean up evidence";
         prompt.gameObject.SetActive(!string.IsNullOrEmpty(context));
         action.text = context;
         progress.rectTransform.sizeDelta = new Vector2(408 * session.Snacks.Progress, 3);
         caption.text = line;
-        hint.text = Time.time < tipUntil ? "WASD   Move      C   Crouch      E   Use      F   Careful      TAB   Objectives" :
+        hint.text = session.Arcade ? session.Station.Hint : Time.time < tipUntil ? "WASD   Move      C   Crouch      E   Use      F   Careful      TAB   Objectives" :
             session.Snacks.Filled && !session.Snacks.HasGlass && visible ? "Take the filled glass back to bed." : "";
     }
 

@@ -1,6 +1,6 @@
 # Don't Wake Dad
 
-First-person stealth comedy set in a suburban home around 2003. Windows PC via Steam is the target, with a free first-night demo. Milestone 4 includes one playable mission, Operation Midnight Snack.
+First-person stealth comedy set in a suburban home around 2003. Windows PC via Steam is the target, with a free first-night demo. Two playable missions share the house. See [Just One More Level](MISSION_6A.md) for Night 02 controls, walkthrough, scoring and verification.
 
 ## Milestone 5B character review
 
@@ -14,7 +14,7 @@ Open [the comparison viewer](Review5A.html) locally with Review/5A/Before and Re
 
 ## Play the Windows build
 
-Launch [Don't Wake Dad.exe](Builds/Milestone5B/Don't%20Wake%20Dad.exe) locally. Keep the entire Milestone5B build folder together. Choose Play, then Begin Mission. No test flags are needed. The older Builds/Milestone4 folder contains the pre-stabilization player.
+Launch [Don't Wake Dad.exe](Builds/Milestone6A/Don't%20Wake%20Dad.exe) locally. Keep the entire Milestone6A build folder together. Choose Play, select a mission, then Begin Mission. No test flags are needed. The older Builds/Milestone4 folder contains the pre-stabilization player.
 
 Run the Windows development player with `-nightBenchmark -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile timing.log` for six active samples. Search the log for NIGHT and verify the final result, movement distances, peak stair elevation and alert frames. The test exits automatically. Keep the machine idle during timing.
 
@@ -25,7 +25,7 @@ Development builds also support two earlier checks. Use `-dwdSmoke` for the stat
 1. Install Unity **6000.7.1f1** through Unity Hub with Windows standalone support. Keep the pinned version.
 2. Add the directory containing this README, Assets, Packages and ProjectSettings to Hub. In the original workspace this is the inner Don't Wake Dad directory.
 3. Open the project and allow package restoration and import to finish. Keep manifest.json and packages-lock.json together. Check Window > General > Console for errors.
-4. Open [Prototype_House](Assets/_Game/Scenes/Prototype_House.unity) from disk and press Play. Choose Play, then Begin Mission. The child starts beside the bed.
+4. Open [Prototype_House](Assets/_Game/Scenes/Prototype_House.unity) from disk and press Play. Choose Play, select a mission, then Begin Mission. The child starts beside the bed.
 5. The shared build list launches Prototype_House. The original SampleScene is retained and disabled.
 
 ### Checking the open scene
@@ -86,7 +86,7 @@ Edit [Operation Midnight Snack](Assets/_Game/ScriptableObjects/Operation%20Midni
 
 The scene stores editable objects under Architecture, Furniture, Interactables, Lighting, Player, Future AI and Stealth zones. Keep the bedside marker and the route to the bedroom door clear. The 16 visual treads share a continuous ramp. Move worn treads and their trigger bounds with it.
 
-Use ChildMotor on Player for camera height, speeds, endurance and mouse sensitivity. Keep the controller on Ignore Raycast so reach and headroom queries exclude it. Hand controls reach. HouseSounds and HouseCues provide temporary effects. HouseCues replacement slots follow Cue enum order. Muting playback leaves gameplay noise intact.
+Use ChildMotor on Player for camera height, speeds, endurance and mouse sensitivity. Keep the controller on Ignore Raycast so reach and headroom queries exclude it. Hand controls reach. HouseSounds and HouseCues provide temporary effects. HouseCues holds numbered Foley variants and mixer routes. Muting playback leaves gameplay noise intact.
 
 Tune source strengths and transmission on Player > HouseNoise, creak cooldowns and surface zones on Footing, and detection and pursuit on Future AI > Dad > DadBrain. Select Dad during Play Mode to inspect the route and enable Show Gizmos for sight and target. Select Player to see the last noise radius. F3 shows the most recent raw and received values.
 
@@ -126,3 +126,9 @@ Run the current milestone checklist in the changelog, record failures and update
 Open the saved Prototype_House and run Validate House before Play. Settings offers independent master, effects and music gains. The music channel currently plays temporary sound-design cues. Use the microwave to compare silent sleep, alert, investigation and pursuit. Try turning effects down during pause and listen again after resuming. An alarm still wakes Dad when the listener is muted.
 
 See [mix, interaction changes and checks](AUDIO_5C.md) and the [voice session sheet](RECORDING_5C.md). Keep the authored AfterHours mixer and Foley folder with the scene. No runtime downloads are required.
+
+## Night 02 and Milestone 6A
+
+The 5D visual redesign is deferred. Play opens the selector within the existing illustrated interface. Finish Night 01 or use an existing successful save to unlock Just One More Level. [Walkthrough, controls and scoring](MISSION_6A.md). Aim at the CRT and use E for TV or play, F for console, V for volume, Q for TV off. A/D steer, Space fires or retries, E or Escape leaves play.
+
+Run Tools > Don't Wake Dad > Checks > Orbit mission in Edit Mode with the saved house open. The Windows development build accepts -verifyOrbit for the equivalent input route and timing output in the player log. Use only isolated test preferences for these automated checks. An editor-only test entry on MissionSession is available during Play on the selection screen.

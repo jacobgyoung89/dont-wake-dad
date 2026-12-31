@@ -18,6 +18,7 @@ public static class HouseChecks
     [MenuItem(Menu+"Three startup cycles")] static void Startup()=>Queue("startup");
     [MenuItem(Menu+"Player and house")] static void Motor()=>Queue("motor");
     [MenuItem(Menu+"Noise and stealth")] static void Stealth()=>Queue("stealth");
+    [MenuItem(Menu+"Orbit mission")] static void Orbit()=>Queue("orbit");
     [MenuItem(Menu+"Complete mission")] static void Mission()=>Queue("mission");
     [MenuItem(Menu+"Packet input and return")] static void Packet()=>Queue("packet");
     static void Queue(string name)
@@ -34,7 +35,7 @@ public static class HouseChecks
         Application.logMessageReceived-=Log;
         Application.logMessageReceived+=Log;
     }
-    static bool failed, finished, stopping;
+    static bool failed, finished, stopping, priorBackground;
     static double deadline, ready;
     static HouseChecks()
     {
@@ -51,7 +52,7 @@ public static class HouseChecks
         {
             string check = File.ReadAllText(request).Trim();
             File.Delete(request);
-            if (check is "startup" or "mission" or "stealth" or "motor" or "packet")
+            if (check is "startup" or "mission" or "stealth" or "motor" or "packet" or "orbit")
                 EditorApplication.delayCall += () => Queue(check);
         }
         EditorApplication.update+=Tick;
@@ -78,7 +79,12 @@ public static class HouseChecks
         if(mode==null)return;
         Listen();
         Write(change.ToString());
-        if(change==PlayModeStateChange.EnteredPlayMode)frames=0;
+        if(change==PlayModeStateChange.EnteredPlayMode){
+            frames=0;
+            priorBackground=Application.runInBackground;
+            Application.runInBackground=true;
+        }
+        if(change==PlayModeStateChange.ExitingPlayMode)Application.runInBackground=priorBackground;
         if(change==PlayModeStateChange.EnteredEditMode){
             stopping=true;
             ready=EditorApplication.timeSinceStartup+1;
@@ -146,6 +152,7 @@ public static class HouseChecks
                 else End();
                 return;
             }
+            if(EditorApplication.isPlaying && frames>=0)EditorApplication.QueuePlayerLoopUpdate();
             if(!EditorApplication.isPlaying||frames<0||++frames!=30)return;
             var session=UnityEngine.Object.FindAnyObjectByType<MissionSession>();
             if(!session || session.Page!=MissionPage.Menu || !GameObject.Find("PLAY") ||
@@ -158,7 +165,7 @@ public static class HouseChecks
             var obj=new GameObject("Input verification");
             UnityEngine.Object.DontDestroyOnLoad(obj);
             var component=obj.AddComponent(type);
-            if(component is MissionTrial trial) trial.HandlingOnly=mode=="packet";
+            if(component is MissionTrial trial) { trial.HandlingOnly=mode=="packet"; trial.OrbitOnly=mode=="orbit"; }
         }catch(Exception e){
             failed=true;Write(e.ToString());
             if(EditorApplication.isPlaying)EditorApplication.ExitPlaymode();else End();

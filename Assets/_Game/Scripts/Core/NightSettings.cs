@@ -11,7 +11,8 @@ public sealed class NightSettings : MonoBehaviour
             if (UnityEditor.SessionState.GetBool("DWD.Verifying", false)) return "DWD.test";
 #endif
             return Application.isBatchMode || Debug.isDebugBuild &&
-                System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-verifyMission") >= 0
+                System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-verifyMission") >= 0 || Debug.isDebugBuild &&
+                System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-verifyOrbit") >= 0
                 ? "DWD.test" : "DWD";
         }
     }

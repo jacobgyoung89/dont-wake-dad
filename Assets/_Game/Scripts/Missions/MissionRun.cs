@@ -5,7 +5,7 @@ public sealed class MissionRun
 {
     public readonly bool[] Done;
     public float Seconds, Noise;
-    public int Wakes, Detections, CloseCalls, Evidence, Score;
+    public int Wakes, Detections, CloseCalls, Evidence, Score, ArcadeBest;
     public bool Ended, Success, PersonalBest;
     public string Grade;
     public bool Clean => Evidence == 0;
@@ -31,7 +31,12 @@ public sealed class MissionRun
         if (!success) return;
         int best = PlayerPrefs.GetInt(key + ".score", -1);
         PersonalBest = Score > best || Score == best && Seconds < PlayerPrefs.GetFloat(key + ".time", float.MaxValue);
-        if (!PersonalBest) return;
+        float fastest = PlayerPrefs.GetFloat(key + ".fastest", PlayerPrefs.GetFloat(key + ".time", float.MaxValue));
+        PlayerPrefs.SetFloat(key + ".fastest", Mathf.Min(fastest, Seconds));
+        PlayerPrefs.SetInt(key + ".complete", 1);
+        PlayerPrefs.SetString(key + ".rank", mission.Rank(Mathf.Max(best, Score)));
+        if (mission.number == 2) PlayerPrefs.SetInt(key + ".arcade", Mathf.Max(ArcadeBest, PlayerPrefs.GetInt(key + ".arcade")));
+        if (!PersonalBest) { PlayerPrefs.Save(); return; }
         PlayerPrefs.SetInt(key + ".score", Score);
         PlayerPrefs.SetFloat(key + ".time", Seconds);
         PlayerPrefs.Save();

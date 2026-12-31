@@ -175,3 +175,10 @@ Milestone 1 complete. Awaiting approval for Milestone 2.
 - Added 23 contextual subtitle takes, voice slots, state-driven temporary cues and result accents.
 - Eased panel movement, pickups and carton tilt. Animated the packet seam and added timer, bulb, bedding and careful-action feedback.
 - Extended the saved-scene checks, settings regression and Dad timing probe. See [review notes](AUDIO_5C.md) for test coverage and provisional audio.
+
+## Milestone 6A • Just One More Level
+
+- Preserved approved 5C on local checkpoint/approved-5c. Deferred 5D visual work by owner request. Functional menu changes are part of 6A.
+- Added selection, legacy win recognition, independent records and selected-night retry.
+- Added a recoverable arcade round, real-time TV noise, revised living room interactions, reaction subtitles and electronics evidence.
+- Extended saved-scene validation and virtual input tests. See [6A report](MISSION_6A.md) for results and limitations.

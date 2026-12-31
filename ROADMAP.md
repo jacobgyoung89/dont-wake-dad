@@ -41,13 +41,13 @@ Aim for 30–45 days total. Each milestone ends with the checks below, a changel
 - [x] Dress the house, retain the existing character, controls and mission, and capture matched comparisons.
 - [x] Owner approved the 5A environment and requested the character pass.
 
-## 5B. Dad character and animation — manual review pending
+## 5B. Dad character and animation — approved
 
 - [x] Retain gameplay roots, navigation, collision, validation and mission links. Add an original rig and skinned character.
 - [x] Exercise the original nine AI states, a full return and a repeat alarm. Capture [character views](Review5B.html).
-- [ ] Owner approval of movement, facial acting, staircase contact, bed transitions and the short failure reaction. See [5B evidence](CHARACTER_5B.md).
+- [x] Owner approval of movement, facial acting, staircase contact, bed transitions and the short failure reaction. See [5B evidence](CHARACTER_5B.md).
 
-**Stop after 5B.** Audio and interaction polish in 5C requires approval.
+5B and 5C are approved for continued development.
 
 ### Production visuals checklist
 
@@ -74,6 +74,18 @@ Aim for 30–45 days total. Each milestone ends with the checks below, a changel
 - [ ] Test the release candidates and rollback procedure. Obtain explicit release approval before publishing. Verify live downloads and record release notes.
 
 
-## Milestone 5C review gate
+## Milestone 5C — approved for continued development
 
-Audio and interaction pass on Night 01. Review the mix, navigation with eased doors, appliance legibility, carry and pour alignment, and Dad's timing in the Windows development build. Voice recording, natural sleep Foley and the original score remain open production items. See [5C verification](AUDIO_5C.md). Keep 5D on hold for explicit approval.
+Audio and interaction pass on Night 01. Review the mix, navigation with eased doors, appliance legibility, carry and pour alignment, and Dad's timing in the Windows development build. Voice recording, natural sleep Foley and the original score remain open production items. See [5C verification](AUDIO_5C.md). Retain the 967 ms sleeping stall in the optimization backlog.
+
+## 5D • visual redesign deferred
+
+The owner approved the illustrated menu, briefing and pause styling for continued use. The functional mission selector, objective rows and results additions belong to Milestone 6.
+
+## 6A • Just One More Level — manual review pending
+
+- Play and replay Night 01 and Night 02 in the existing house with separate records.
+- Review the new living room route, CRT game, quick exit, TV sound risk, capture and power-down requirements.
+- See [verification and remaining manual checks](MISSION_6A.md). Keep the 967 ms stall in the optimization backlog.
+
+Stop before 6B until approved.

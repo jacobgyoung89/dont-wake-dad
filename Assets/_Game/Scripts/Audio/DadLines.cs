@@ -1,9 +1,9 @@
-public enum Remark { Stir, Suspect, Rise, Investigate, Search, Alarm, Chase, Lost, Empty, Return, Caught }
+public enum Remark { Stir, Suspect, Rise, Investigate, Search, Alarm, Chase, Lost, Empty, Return, Caught, Television }
 
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class DadLines
 {
-    public const int Count = 23;
+    public const int Count = 25;
     public static readonly string[] Text = {
         "Mmm... what?", "Was that the cat?", // Stir
         "I swear I heard something.", "That had better be the pipes.", // Suspect
@@ -16,5 +16,6 @@ public static class DadLines
         "Must be the house settling.", "Great. Now I need a snack.", // Empty
         "I've gotta be up in four hours.", "I'm too old for this.", // Return
         "Tomorrow, you're mowing the lawn.", "Nice try. You're grounded.", "Cookies? At three? Seriously?", // Caught
+        "Is that the television?", "Somebody better not be playing video games."
     };
 }

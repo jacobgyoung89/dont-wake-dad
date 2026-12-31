@@ -30,8 +30,8 @@ public sealed class MissionDefinition : ScriptableObject
     {
         "S" => "Certified Sneaky Little Goblin",
         "A" => "Midnight Ninja",
-        "B" => "Professional Snack Thief",
-        "C" => "Suspiciously Hungry",
+        "B" => number == 2 ? "Star Pilot" : "Professional Snack Thief",
+        "C" => number == 2 ? "Past Your Bedtime" : "Suspiciously Hungry",
         "D" => "Walking Noise Complaint",
         _ => "Grounded"
     };

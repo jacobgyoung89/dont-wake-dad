@@ -20,6 +20,7 @@ public sealed class ChildMotor : MonoBehaviour
     public event System.Action<HidingSpot> Entering;
     Transform eyes;
     Vector3 velocity;
+    OrbitStation station;
     Camera lens;
     float field, settle;
     void Tuck(bool entering)
@@ -42,6 +43,7 @@ public sealed class ChildMotor : MonoBehaviour
     void Awake()
     {
         body = GetComponent<CharacterController>();
+        station = GetComponent<OrbitStation>();
         lens = GetComponentInChildren<Camera>();
         field = lens.fieldOfView;
         eyes = lens.transform;
@@ -55,7 +57,7 @@ public sealed class ChildMotor : MonoBehaviour
     void Update()
     {
         var keys = Keyboard.current;
-        if (Time.timeScale == 0 || keys == null || Mouse.current == null) return;
+        if (station.OwnsInput || Time.timeScale == 0 || keys == null || Mouse.current == null) return;
         Vector2 look = Mouse.current.delta.ReadValue() * sensitivity;
         Vector2 input = new Vector2((keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0),
             (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0));

@@ -62,6 +62,9 @@ public sealed class HouseValidation : IProcessSceneWithReport
             var mission = player.GetComponent<MissionSession>()?.Definition;
             if (!mission || mission.objectives == null || mission.objectives.Length != 3)
                 errors.Add("Night 01 definition");
+            var station = player.GetComponent<OrbitStation>();
+            if (!station || !station.Complete || player.GetComponents<OrbitStation>().Length != 1)
+                errors.Add("Player needs the saved Night 02 definition, controller, CRT, console and effects");
             var sound = player.GetComponent<HouseCues>();
             if (!sound || !sound.Complete) errors.Add("Missing saved mixer, Foley, appliance, or cue binding");
             var kit = player.GetComponent<SnackKit>();

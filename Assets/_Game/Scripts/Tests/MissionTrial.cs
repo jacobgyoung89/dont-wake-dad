@@ -15,9 +15,9 @@ public class MissionTrial:MonoBehaviour {
     float timeout;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init(){
-        if(!Application.isEditor && Debug.isDebugBuild && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-verifyMission")>=0 && !FindAnyObjectByType<MissionTrial>()){
+        if(!Application.isEditor && Debug.isDebugBuild && (System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-verifyMission")>=0 || System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-verifyOrbit")>=0) && !FindAnyObjectByType<MissionTrial>()){
             Application.runInBackground=true;
-            var obj=new GameObject("Trial");DontDestroyOnLoad(obj);obj.AddComponent<MissionTrial>();
+            var obj=new GameObject("Trial");DontDestroyOnLoad(obj);obj.AddComponent<MissionTrial>().OrbitOnly=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-verifyOrbit")>=0;
         }
     }
     void Update(){
@@ -38,7 +38,13 @@ public class MissionTrial:MonoBehaviour {
     InputSettings.EditorInputBehaviorInPlayMode priorEditor;
 #endif
     bool configured;
+    void OnEnable()=>Application.logMessageReceived+=Error;
+    void Error(string message,string stack,LogType type)
+    {
+        if(type is LogType.Error or LogType.Exception or LogType.Assert)failed=true;
+    }
     void OnDisable(){
+        Application.logMessageReceived-=Error;
         Time.captureDeltaTime=0;
         UnityEngine.Rendering.OnDemandRendering.renderFrameInterval=1;
         if(!configured) return;
@@ -223,6 +229,7 @@ public class MissionTrial:MonoBehaviour {
     {
         yield return Tap(Key.Enter);
         yield return Tap(Key.Enter);
+        yield return Tap(Key.Enter);
         yield return Wait(.33f);
         yield return Travel(8.16f,6.24f);
         yield return Point(new Vector3(6.95f,3.98f,6.24f));
@@ -264,6 +271,177 @@ public class MissionTrial:MonoBehaviour {
     }
 
 #endif
+    public bool OrbitOnly {get;set;}
+    bool measuring;
+#if UNITY_EDITOR
+    int captured;
+    void Clip()
+    {
+        var cam=Camera.main;
+        var rt=RenderTexture.GetTemporary(640,360,24);
+        var old=RenderTexture.active;
+        UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(cam,
+            new UnityEngine.Rendering.RenderPipeline.StandardRequest{destination=rt});
+        RenderTexture.active=rt;
+        var frame=new Texture2D(640,360,TextureFormat.RGB24,false);
+        frame.ReadPixels(new Rect(0,0,640,360),0,0);frame.Apply();
+        System.IO.Directory.CreateDirectory("Logs/6A/film");
+        System.IO.File.WriteAllBytes("Logs/6A/film/"+(captured++).ToString("D4")+".jpg",frame.EncodeToJPG(85));
+        Destroy(frame);RenderTexture.active=old;RenderTexture.ReleaseTemporary(rt);
+    }
+#endif
+    RenderTexture benchmark;
+    Camera observing;
+    double previous;
+    System.Collections.Generic.List<double> intervals = new();
+    void Measure()
+    {
+        if(Application.isEditor)return;
+        observing=Camera.main;
+        benchmark=new RenderTexture(1280,720,24);
+        benchmark.Create();
+        observing.enabled=false;
+        observing.targetTexture=benchmark;
+        measuring=true;
+        previous=0;
+    }
+    void LateUpdate()
+    {
+        if(!measuring)return;
+        double now=Time.realtimeSinceStartupAsDouble;
+        if(previous>0)intervals.Add((now-previous)*1000);
+        previous=now;
+        UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(observing,
+            new UnityEngine.Rendering.RenderPipeline.StandardRequest{destination=benchmark});
+    }
+    void Report(string label)
+    {
+        if(!measuring)return;
+        measuring=false;observing.targetTexture=null;observing.enabled=true;
+        benchmark.Release();Destroy(benchmark);
+        intervals.Sort();
+        double sum=0;
+        foreach(var x in intervals)sum+=x;
+        int n=intervals.Count;
+        Check(n>40,$"{label} n={n} fps={1000*n/sum:F2} mean={sum/n:F2} median={intervals[n/2]:F2} p95={intervals[(int)(n*.95)]:F2} max={intervals[n-1]:F2}");
+        intervals.Clear();
+    }
+    IEnumerator Den(bool first)
+    {
+        if(first)Measure();
+        yield return Travel(8.16f,6.24f);
+        yield return Use(new(6.95f,3.98f,6.24f),Key.F,2.3f);
+        yield return Travel(6.31f,6.21f);
+        yield return Travel(6.31f,6.91f);
+        yield return Travel(4.99f,6.91f);
+        yield return Travel(4.99f,1.03f,true);
+        yield return Travel(7.69f,1.01f);
+        yield return Travel(7.69f,2.23f);
+        if(first)Report("house");
+        if(failed)yield break;
+        var pad=new Vector3(8.31f,.48f,2.417f);
+        yield return Point(pad);
+        if(first)yield return Shot("Controller");
+        yield return Use(pad);
+        Check(s.Station.HasPad,"controller "+hand.Prompt);
+        var tv=new Vector3(9.1f,1.03f,2.2f);
+        yield return Use(tv);
+        yield return Use(tv,Key.F);
+        Check(s.Station.TV && s.Station.Power,"both on "+hand.Prompt);
+        if(first)yield return Shot("OrbitTitle");
+        yield return Use(tv);
+        Check(s.Station.Focused,"play CRT "+hand.Prompt);
+    }
+    IEnumerator OrbitRoute()
+    {
+        string first=s.BestKey;
+        int saved=PlayerPrefs.GetInt(first+".score",-1);
+        Check(saved>=0,"existing quiet win");
+        yield return Tap(Key.Escape);yield return Tap(Key.M);yield return Wait(.7f);
+        yield return Click("PLAY");yield return Shot("Select");
+        Check(s.Unlocked,"night 2 unlocked");
+        yield return Click("02    JUST ONE MORE LEVEL");yield return Shot("OrbitBrief");
+        Check(s.Arcade && s.Page==MissionPage.Briefing,"night 2 briefing");
+        yield return Tap(Key.Enter);yield return Wait(.45f);
+        var bed=new Vector3(9.1f,3.38f,7.86f);
+        yield return Use(bed);
+        Check(child.Hideout && s.Active,"cannot sleep to skip");
+        yield return Tap(Key.E);
+        yield return Den(true);
+        if(failed)yield break;
+        var station=s.Station;
+        var game=station.Game;
+        yield return Wait(13);
+        Check(game.Lost && !station.Ready,"game over");
+        yield return Shot("Lost");
+        yield return Tap(Key.Space);
+        Check(!game.Lost,"retry");
+        float began=Time.time;
+        bool shot=false;
+        while(s.Active && !game.Lost && !game.Won && Time.time-began<118)
+        {
+            float delta=game.Active ? game.Enemy-game.Ship : Mathf.Clamp(game.LastX+(game.LastX>80?-30:30),10,150)-game.Ship;
+            if(delta>3)Keys(Key.D,Key.Space);
+            else if(delta< -3)Keys(Key.A,Key.Space);
+            else Keys(Key.Space);
+            yield return null;
+#if UNITY_EDITOR
+            if(Time.time-began<9 && Time.frameCount%2==0)Clip();
+#endif
+            if(!shot && game.Score>=700 && game.Active)
+            {
+                shot=true;
+                yield return Shot("Orbit");
+                Measure();
+            }
+        }
+        Keys();yield return null;
+        Report("arcade");
+        Check(game.Won && s.Run.Wakes==0 && !station.Ready,"legitimate high score "+game.Score+" seconds="+(Time.time-began));
+        if(failed)yield break;
+        yield return Shot("Record");
+        yield return Tap(Key.Escape);
+        Check(!station.Focused && s.Active && Time.timeScale==1,"immediate escape");
+        var tv=new Vector3(9.1f,1.03f,2.2f);
+        yield return Use(tv,Key.F);
+        Check(!station.Ready && station.Evidence==1,"one on");
+        yield return Use(tv);
+        Check(station.Ready && station.Evidence==0,"all off");
+        yield return Travel(7.69f,1.01f);
+        yield return Travel(4.97f,.98f);
+        yield return Travel(4.97f,6.9f,true);
+        yield return Travel(6.32f,6.9f);
+        yield return Travel(6.32f,6.19f);
+        yield return Travel(8.18f,6.19f);
+        yield return Travel(8.02f,7.72f);
+        yield return Use(bed);
+        var run=s.Run;
+        Check(run.Success && run.Done[3] && run.Wakes==0,"night 2 win "+run.Score+" "+run.Grade+" seconds="+run.Seconds);
+        yield return Shot("OrbitWin");
+        if(failed)yield break;
+        string second=s.BestKey;
+        yield return Tap(Key.R);yield return Wait(.8f);
+        Check(s.Arcade && !s.Station.HasPad && !s.Station.TV && s.Run.ArcadeBest==0,"night 2 retry");
+        Check(first!=second && PlayerPrefs.GetInt(first+".score")==saved && PlayerPrefs.GetInt(second+".arcade")==3600 && PlayerPrefs.HasKey(second+".fastest"),"independent records");
+        yield return Den(false);
+        if(failed)yield break;
+        yield return Tap(Key.V);yield return Tap(Key.V);
+        Check(s.Station.Volume==3,"high volume");
+        for(int i=0;i<28 && dad.State!=DadState.Investigating;i++)yield return Wait(1);
+        Check(s.Station.Focused && dad.State==DadState.Investigating,"investigating during arcade "+dad.State+" "+dad.Awareness);
+        yield return Shot("Alert");
+        for(int i=0;i<48 && s.Active;i++)yield return Wait(1);
+        Check(s.Run.Ended && !s.Run.Success && s.Run.Evidence==2,"caught at TV "+dad.State+" "+dad.transform.position);
+        if(!failed)
+        {
+            yield return WaitRealtime(2);
+            yield return Shot("OrbitGrounded");
+            yield return Tap(Key.M);yield return Wait(.8f);
+            Check(s.Page==MissionPage.Menu && s.Unlocked && PlayerPrefs.GetInt(second+".score")==run.Score,"menu and records after loss");
+        }
+    }
+
+    IEnumerator WaitRealtime(float t){while(t>0){yield return null;t-=Time.unscaledDeltaTime;}}
     IEnumerator Start(){
         timeout=Time.realtimeSinceStartup+1100;Time.captureDeltaTime=.04f;
         if(Application.isEditor)UnityEngine.Rendering.OnDemandRendering.renderFrameInterval=6;
@@ -309,6 +487,10 @@ public class MissionTrial:MonoBehaviour {
         Check(Mathf.Approximately(PlayerPrefs.GetFloat(NightSettings.Key+".music"),music) &&
             Mathf.Approximately(PlayerPrefs.GetFloat(NightSettings.Key+".effects"),fx),"saved mix");
         Check(Mathf.Abs(PlayerPrefs.GetFloat(NightSettings.Key+".look")-sensitivity)<.0001f,"saved settings");
+        yield return Tap(Key.Enter);
+        Check(s.Page==MissionPage.Selection && !s.Unlocked,"locked mission list");
+        yield return Tap(Key.Digit2);
+        Check(s.Page==MissionPage.Selection,"lock enforced");
         yield return Tap(Key.Enter);yield return Shot("Brief");
         Check(s.Page==MissionPage.Briefing,"brief");
         yield return Tap(Key.Enter);yield return Wait(.4f);
@@ -335,6 +517,7 @@ public class MissionTrial:MonoBehaviour {
         test.Seconds=1200;test.Noise=1600;
         test.Finish(def,true,1,s.BestKey);
         Check(test.Detections==1 && test.CloseCalls==1 && test.Score==50 && !test.PersonalBest,"escape counted once and caps, weaker score rejected");
+        if(OrbitOnly){yield return OrbitRoute();End(!failed);yield break;}
         if(!Application.isEditor){End(!failed);yield break;}
         yield return Trip(true);
         if(failed){End(false);yield break;}
@@ -356,7 +539,7 @@ public class MissionTrial:MonoBehaviour {
         yield return Shot("Grounded");
         yield return Tap(Key.M);yield return Wait(.75f);
         Check(s.Page==MissionPage.Menu && PlayerPrefs.GetInt(s.BestKey+".score")==score,"menu and best");
-        yield return Click("PLAY");yield return Click("BEGIN MISSION");yield return Wait(.4f);
+        yield return Click("PLAY");yield return Click("01    OPERATION MIDNIGHT SNACK");yield return Click("BEGIN MISSION");yield return Wait(.4f);
         Check(s.Active && !s.Run.Ended && s.Run.Detections==0 && s.Snacks.Count==0,"replay after catch");
         End(!failed);
     }
